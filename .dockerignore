@@ -1,0 +1,16 @@
+﻿__pycache__
+*.pyc
+*.pyo
+*.pyd
+.git
+.github
+.gitignore
+record_AI/sequences
+record_AI/__pycache__
+train_AI
+cert.pem
+key.pem
+.venv
+venv
+run_server.bat
+run_server.ps1
