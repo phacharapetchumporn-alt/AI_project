@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="th">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,16 +15,14 @@
     <!-- Chart.js for Analytics -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Admin Custom CSS -->
-    <link rel="stylesheet" href="../static/css/admin.css">
+    <link rel="stylesheet" href="/static/css/admin.css">
     <!-- Supabase JavaScript Client -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-
 <body>
     <!-- Ambient Background Glows -->
     <div class="bg-ambient-orb bg-orb-1"></div>
     <div class="bg-ambient-orb bg-orb-2"></div>
-
     <!-- ======================================================================
          Sidebar Navigation
          ====================================================================== -->
@@ -39,7 +36,6 @@
                 <span>Admin Backoffice</span>
             </div>
         </div>
-
         <div class="sidebar-nav-container">
             <div>
                 <div class="nav-section-title">เมนูหลัก (Core)</div>
@@ -80,7 +76,6 @@
                     </li>
                 </ul>
             </div>
-
             <div>
                 <div class="nav-section-title">ระบบและบันทึก (System)</div>
                 <ul class="sidebar-nav-menu">
@@ -102,9 +97,7 @@
                     </li>
                 </ul>
             </div>
-
         </div>
-
         <!-- Sidebar Footer / Current Admin Info -->
         <div class="sidebar-footer">
             <div class="user-profile-bar">
@@ -117,13 +110,12 @@
                         </div>
                     </div>
                 </div>
-                <a href="index.html" class="btn-sidebar-logout" title="ออกจากระบบหลังบ้าน" id="btn-sidebar-logout">
+                <a href="/admin/logout" class="btn-sidebar-logout" title="ออกจากระบบหลังบ้าน" id="btn-sidebar-logout">
                     <i class="fa-solid fa-right-from-bracket"></i>
                 </a>
             </div>
         </div>
     </aside>
-
     <!-- ======================================================================
          Main Admin Content
          ====================================================================== -->
@@ -138,7 +130,6 @@
                     <i class="fa-solid fa-chart-pie"></i> ภาพรวมระบบ (Dashboard Overview)
                 </h1>
             </div>
-
             <div class="topbar-right">
                 <div class="status-pill" title="สถานะเซิร์ฟเวอร์">
                     <span class="status-dot dot-green"></span>
@@ -158,10 +149,8 @@
                 </a>
             </div>
         </header>
-
         <!-- Dynamic Page Content -->
         <div class="admin-page-content">
-
             <!-- ==============================================================
                  VIEW 1: OVERVIEW DASHBOARD
                  ============================================================== -->
@@ -181,7 +170,6 @@
                             <i class="fa-solid fa-users"></i>
                         </div>
                     </div>
-
                     <div class="stat-card">
                         <div class="stat-info-left">
                             <span class="stat-label">การแปลภาษามือทั้งหมด</span>
@@ -195,7 +183,6 @@
                             <i class="fa-solid fa-language"></i>
                         </div>
                     </div>
-
                     <div class="stat-card">
                         <div class="stat-info-left">
                             <span class="stat-label">คลังคำศัพท์ในโมเดล</span>
@@ -209,7 +196,6 @@
                             <i class="fa-solid fa-hands-asl-interpreting"></i>
                         </div>
                     </div>
-
                     <div class="stat-card">
                         <div class="stat-info-left">
                             <span class="stat-label">สถานะ AI Engine</span>
@@ -225,11 +211,8 @@
                         </div>
                     </div>
                 </div>
-
                 <!-- Charts & Breakdown Section -->
                 <div class="dashboard-grid-two">
-
-
                     <!-- Gesture Categories Breakdown -->
                     <div class="card-widget">
                         <div class="card-widget-header">
@@ -278,7 +261,6 @@
                         </div>
                     </div>
                 </div>
-
                 <!-- Recent Live Translations & Server Specs -->
                 <div class="dashboard-grid-two">
                     <!-- Recent Translations -->
@@ -309,7 +291,6 @@
                             </div>
                         </div>
                     </div>
-
                     <!-- Server Environment Specs -->
                     <div class="card-widget">
                         <div class="card-widget-header">
@@ -349,7 +330,6 @@
                         </div>
                     </div>
                 </div>
-
                 <!-- Weekly Analytics Chart Section -->
                 <div class="card-widget" style="margin-top: 4px;">
                     <div class="card-widget-header">
@@ -366,7 +346,6 @@
                     </div>
                 </div>
             </section>
-
             <!-- ==============================================================
                  VIEW 2: USER MANAGEMENT
                  ============================================================== -->
@@ -395,7 +374,6 @@
                         </button>
                     </div>
                 </div>
-
                 <div class="table-responsive">
                     <table class="data-table">
                         <thead>
@@ -414,7 +392,6 @@
                     </table>
                 </div>
             </section>
-
             <!-- ==============================================================
                  VIEW 3: GESTURE VOCABULARY MANAGEMENT
                  ============================================================== -->
@@ -442,7 +419,6 @@
                         </button>
                     </div>
                 </div>
-
                 <div class="table-responsive">
                     <table class="data-table">
                         <thead>
@@ -463,7 +439,6 @@
                     </table>
                 </div>
             </section>
-
             <!-- ==============================================================
                  VIEW 4: TRANSLATION HISTORY
                  ============================================================== -->
@@ -485,7 +460,6 @@
                         </button>
                     </div>
                 </div>
-
                 <div class="table-responsive">
                     <table class="data-table">
                         <thead>
@@ -505,7 +479,6 @@
                     </table>
                 </div>
             </section>
-
             <!-- ==============================================================
                  VIEW 5: SYSTEM & AUDIT LOGS
                  ============================================================== -->
@@ -524,7 +497,6 @@
                         </button>
                     </div>
                 </div>
-
                 <div class="table-responsive">
                     <table class="data-table">
                         <thead>
@@ -542,7 +514,6 @@
                     </table>
                 </div>
             </section>
-
             <!-- ==============================================================
                  VIEW 6: SYSTEM & AI SETTINGS
                  ============================================================== -->
@@ -567,9 +538,7 @@
                                     หาก AI คำนวณความมั่นใจได้ต่ำกว่าค่านี้ จะไม่นำมาแสดงผลเป็นคำแปล
                                 </span>
                             </div>
-
                             <hr style="border-color: var(--border-color);">
-
                             <!-- Allow Registration -->
                             <div style="display: flex; justify-content: space-between; align-items: center;">
                                 <div>
@@ -581,7 +550,6 @@
                                 <input type="checkbox" id="setting-allow-reg" checked
                                     style="width: 20px; height: 20px; accent-color: var(--primary);">
                             </div>
-
                             <!-- Allow Guest Translation -->
                             <div style="display: flex; justify-content: space-between; align-items: center;">
                                 <div>
@@ -593,7 +561,6 @@
                                 <input type="checkbox" id="setting-allow-guest" checked
                                     style="width: 20px; height: 20px; accent-color: var(--primary);">
                             </div>
-
                             <!-- Maintenance Mode -->
                             <div style="display: flex; justify-content: space-between; align-items: center;">
                                 <div>
@@ -605,9 +572,7 @@
                                 <input type="checkbox" id="setting-maintenance"
                                     style="width: 20px; height: 20px; accent-color: var(--accent-red);">
                             </div>
-
                             <hr style="border-color: var(--border-color);">
-
                             <!-- Announcement Text -->
                             <div class="form-field">
                                 <label class="form-label" for="setting-announcement">ข้อความประกาศบนเว็บไซต์
@@ -615,7 +580,6 @@
                                 <textarea id="setting-announcement" class="form-textarea"
                                     placeholder="พิมพ์ข้อความประกาศที่นี่...">ยินดีต้อนรับสู่ระบบ SignSubs อัปเดตโมเดล Bi-LSTM เวอร์ชั่นล่าสุดเรียบร้อยแล้ว</textarea>
                             </div>
-
                             <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 10px;">
                                 <button type="submit" class="btn-primary-action">
                                     <i class="fa-solid fa-floppy-disk"></i> บันทึกการตั้งค่าระบบ
@@ -625,14 +589,11 @@
                     </div>
                 </div>
             </section>
-
         </div>
     </main>
-
     <!-- ======================================================================
          MODALS
          ====================================================================== -->
-
     <!-- Modal: Add / Edit User -->
     <div class="modal-overlay" id="modal-user">
         <div class="modal-box">
@@ -686,7 +647,6 @@
             </form>
         </div>
     </div>
-
     <!-- Modal: Add / Edit Gesture -->
     <div class="modal-overlay" id="modal-gesture">
         <div class="modal-box">
@@ -755,12 +715,9 @@
             </form>
         </div>
     </div>
-
     <!-- Toast Notification Container -->
     <div class="toast-container" id="toast-container"></div>
-
     <!-- Admin Logic JavaScript -->
-    <script src="../static/js/admin.js"></script>
+    <script src="/static/js/admin.js"></script>
 </body>
-
 </html>

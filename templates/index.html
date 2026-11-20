@@ -1,6 +1,5 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="th">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,11 +10,9 @@
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-
 <body>
     <!-- Full-screen Background Image with Gradient Overlay -->
     <div class="background-container" id="bg-container"></div>
-
     <!-- Header Navigation -->
     <header>
         <div class="logo-container">
@@ -46,13 +43,11 @@
             </button>
             <button class="phone-btn" id="btn-phone" title="ช่วยเหลือ & ติดต่อเรา" aria-label="Help & Contact"><i
                     class="fa-solid fa-headset"></i></button>
-
             <!-- Logged-out buttons -->
             <div class="auth-buttons-group" id="auth-buttons-group">
                 <button class="give-btn" id="btn-give"><i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ</button>
                 <button class="action-btn" id="btn-plan"><i class="fa-solid fa-user-plus"></i> สมัครสมาชิก</button>
             </div>
-
             <!-- Logged-in user profile pill -->
             <div class="user-profile-widget" id="user-profile-widget" style="display: none;">
                 <button class="user-pill" id="user-pill" aria-expanded="false" aria-haspopup="true">
@@ -72,7 +67,7 @@
                         ข้อมูลโปรไฟล์</a>
                     <a href="#" class="dropdown-item" id="menu-history"><i class="fa-solid fa-clock-rotate-left"></i>
                         ประวัติการแปล</a>
-                    <a href="admin_login.html" class="dropdown-item" id="admin-menu-item"><i
+                    <a href="/admin" class="dropdown-item" id="admin-menu-item"><i
                             class="fa-solid fa-unlock"></i>
                         เข้าระบบ ADMIN</a>
                     <div class="dropdown-divider"></div>
@@ -82,7 +77,6 @@
             </div>
         </div>
     </header>
-
     <!-- Main Content Area -->
     <main>
         <!-- Left Side: Hero content -->
@@ -97,7 +91,6 @@
                 ยินดีต้อนรับสู่โลกไร้เสียง เปลี่ยนภาษามือให้เป็นความเข้าใจ
                 เติมเต็มทุกการสื่อสารได้อย่างลงตัวด้วยเทคโนโลยี AI อัจฉริยะ
             </p>
-
             <div class="hero-cta-group">
                 <button class="btn-hero-primary" id="btn-hero-start-cam">
                     <i class="fa-solid fa-camera"></i> <span>เริ่มเปิดกล้องแปล</span>
@@ -106,7 +99,6 @@
                     <i class="fa-solid fa-circle-info"></i> <span>เกี่ยวกับเว็บของเรา</span>
                 </button>
             </div>
-
             <div class="info-cards">
                 <!-- AI Engine Tech Card -->
                 <article class="info-card interactive-card" id="card-ai-tech" role="button" tabindex="0"
@@ -116,7 +108,6 @@
                     <p>Transformer Self-Attention 58 คลาส ตรวจจับมือ 126 มิติ เรียลไทม์</p>
                     <span class="card-action-hint">คลิกอ่านการทำงาน <i class="fa-solid fa-arrow-right"></i></span>
                 </article>
-
                 <!-- Smart Features Card -->
                 <article class="info-card interactive-card" id="card-features" role="button" tabindex="0"
                     title="คลิกเพื่อดูบริการและฟีเจอร์ทั้งหมด">
@@ -127,11 +118,9 @@
                 </article>
             </div>
         </section>
-
         <!-- Right Side: Webcam feed in a portrait floating card -->
         <section class="camera-wrapper" aria-label="Sign Language Translator">
             <div class="camera-card" id="camera-translator">
-
                 <!-- Modern Responsive HUD Header (No overlap on mobile) -->
                 <div class="camera-top-hud">
                     <!-- Status Badge (Left) -->
@@ -139,7 +128,6 @@
                         <span class="indicator-dot active" id="status-dot"></span>
                         <span id="status-text">พร้อมใช้งาน</span>
                     </div>
-
                     <!-- Action Controls (Right) -->
                     <div class="hud-actions-group">
                         <button class="hud-btn active" id="btn-toggle-skeleton"
@@ -169,18 +157,14 @@
                         </button>
                     </div>
                 </div>
-
                 <div class="video-container" id="video-container">
                     <!-- HTML5 Video element for Client webcam & Phone Camera -->
                     <video id="client-webcam" class="webcam-video" autoplay playsinline muted></video>
-
                     <!-- Transparent Skeleton & Landmarks Overlay Canvas -->
                     <canvas id="skeleton-canvas" class="skeleton-canvas"></canvas>
-
                     <!-- Stream Image fallback if backend streaming is active -->
                     <img id="flask-stream" class="webcam-stream" src="" alt="Live sign language stream"
                         style="display: none;">
-
                     <!-- Futuristic Scanning Reticle Overlay -->
                     <div class="hud-scanner-overlay" id="scanner-hud">
                         <div class="scanner-frame">
@@ -193,7 +177,6 @@
                                 กำลังตรวจจับภาษามือ</div>
                         </div>
                     </div>
-
                     <!-- Camera Placeholder & Permission Prompt Screen -->
                     <div class="camera-fallback-screen" id="camera-fallback-screen" style="display: none;">
                         <div class="fallback-glow"></div>
@@ -203,15 +186,12 @@
                         <h3 id="fallback-title">กล้องยังไม่ได้เปิดทำงาน</h3>
                         <p id="fallback-desc">
                             แตะปุ่มด้านล่างเพื่ออนุญาตให้เข้าถึงกล้องโทรศัพท์มือถือหรือคอมพิวเตอร์ของคุณ</p>
-
                         <div class="fallback-actions">
                             <button class="btn-primary-camera" id="btn-start-camera">
                                 <i class="fa-solid fa-camera"></i> <span>แตะเปิดกล้องเดี๋ยวนี้</span>
                             </button>
                         </div>
-
                     </div>
-
                     <!-- Gesture Overlay Info -->
                     <div class="translation-overlay" id="trans-overlay">
                         <div class="overlay-header">
@@ -224,16 +204,13 @@
                             </button>
                         </div>
                         <div class="predicted-word" id="prediction-word">กำลังรอสัญญาณมือ...</div>
-
                         <div class="divider"></div>
-
                         <div class="sentence-label">
                             <span class="sentence-title">ประโยคสะสม</span>
                             <div class="sentence-text" id="sentence-output">...</div>
                         </div>
                     </div>
                 </div>
-
                 <!-- Bottom Floating Control Bar (Mobile-Friendly Touch HUD) -->
                 <div class="camera-controls">
                     <!-- Camera Power Toggle -->
@@ -241,13 +218,11 @@
                         <i class="fa-solid fa-video" id="icon-cam-power"></i>
                         <span class="dock-label">กล้อง</span>
                     </button>
-
                     <!-- Switch Camera Front/Back -->
                     <button class="cam-dock-btn" id="btn-flip-cam-bottom" title="สลับกล้องหน้า/หลัง">
                         <i class="fa-solid fa-camera-rotate"></i>
                         <span class="dock-label">สลับ</span>
                     </button>
-
                     <!-- Center Primary Translation Switch -->
                     <button class="translate-toggle-btn" id="btn-toggle-translate"
                         aria-label="Toggle Sign Language Translation" title="เปิด/ปิด การตรวจจับ">
@@ -255,30 +230,25 @@
                             <i class="fa-solid fa-language"></i>
                         </div>
                     </button>
-
                     <!-- Text-To-Speech Thai Voice Button -->
                     <button class="cam-dock-btn" id="btn-speak-sentence" title="อ่านออกเสียงภาษาไทย">
                         <i class="fa-solid fa-volume-high"></i>
                         <span class="dock-label">เสียง</span>
                     </button>
-
                     <!-- Mobile Fullscreen Toggle -->
                     <button class="cam-dock-btn" id="btn-mobile-fullscreen" title="ขยายเต็มหน้าจอ">
                         <i class="fa-solid fa-expand" id="icon-mobile-fs"></i>
                         <span class="dock-label">จอเต็ม</span>
                     </button>
                 </div>
-
             </div>
         </section>
     </main>
-
     <!-- Notification Toast -->
     <div class="toast-msg" id="toast-notification">
         <i class="fa-solid fa-circle-info"></i>
         <span id="toast-text">เริ่มต้นโหมดสาธิต (Frontend Only)</span>
     </div>
-
     <!-- Auth Modal Dialog (Glassmorphism) -->
     <div class="auth-modal-overlay" id="auth-modal-overlay" aria-hidden="true">
         <div class="auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
@@ -286,7 +256,6 @@
             <button class="auth-close-btn" id="btn-close-auth-modal" aria-label="Close modal">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-
             <!-- Modal Header -->
             <div class="auth-header">
                 <div class="auth-logo-badge">
@@ -295,7 +264,6 @@
                 <h2 id="auth-modal-title">เข้าสู่ระบบ SignSubs</h2>
                 <p id="auth-modal-subtitle">เพื่อใช้งานระบบแปลภาษามือเรียลไทม์และบันทึกประวัติ</p>
             </div>
-
             <!-- Tabs: Login / Register -->
             <div class="auth-tabs" role="tablist">
                 <button type="button" class="auth-tab-btn active" id="tab-login" role="tab" aria-selected="true">
@@ -305,13 +273,11 @@
                     <i class="fa-solid fa-user-plus"></i> สมัครสมาชิก
                 </button>
             </div>
-
             <!-- Alert Box for Error / Success Messages -->
             <div class="auth-alert" id="auth-alert" style="display: none;">
                 <i class="fa-solid fa-circle-exclamation" id="auth-alert-icon"></i>
                 <span id="auth-alert-text"></span>
             </div>
-
             <!-- Login Form -->
             <form class="auth-form" id="form-login">
                 <div class="form-group">
@@ -322,7 +288,6 @@
                             autocomplete="username">
                     </div>
                 </div>
-
                 <div class="form-group">
                     <label for="login-password"><i class="fa-solid fa-lock"></i> รหัสผ่าน</label>
                     <div class="input-wrapper">
@@ -335,7 +300,6 @@
                         </button>
                     </div>
                 </div>
-
                 <div class="form-options">
                     <label class="remember-me">
                         <input type="checkbox" id="login-remember" checked>
@@ -344,13 +308,11 @@
                     </label>
                     <a href="javascript:void(0)" class="forgot-link" id="link-forgot-pwd">ลืมรหัสผ่าน?</a>
                 </div>
-
                 <button type="submit" class="auth-submit-btn" id="btn-submit-login">
                     <span>เข้าสู่ระบบ</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </button>
             </form>
-
             <!-- Register Form -->
             <form class="auth-form" id="form-register" style="display: none;">
                 <div class="form-group">
@@ -361,7 +323,6 @@
                             autocomplete="username">
                     </div>
                 </div>
-
                 <div class="form-group">
                     <label for="reg-email"><i class="fa-solid fa-envelope"></i> อีเมล (Email)</label>
                     <div class="input-wrapper">
@@ -370,7 +331,6 @@
                             autocomplete="email">
                     </div>
                 </div>
-
                 <div class="form-group">
                     <label for="reg-password"><i class="fa-solid fa-lock"></i> รหัสผ่าน (Password)</label>
                     <div class="input-wrapper">
@@ -383,7 +343,6 @@
                         </button>
                     </div>
                 </div>
-
                 <div class="form-group">
                     <label for="reg-confirm-password"><i class="fa-solid fa-shield-halved"></i> ยืนยันรหัสผ่าน</label>
                     <div class="input-wrapper">
@@ -392,18 +351,15 @@
                             autocomplete="new-password">
                     </div>
                 </div>
-
                 <button type="submit" class="auth-submit-btn" id="btn-submit-register">
                     <span>สมัครสมาชิก</span>
                     <i class="fa-solid fa-user-check"></i>
                 </button>
             </form>
-
             <!-- Social Login Section -->
             <div class="auth-divider">
                 <span>หรือเข้าใช้งานผ่าน</span>
             </div>
-
             <div class="social-auth-grid">
                 <button type="button" class="social-auth-btn" id="btn-social-google">
                     <i class="fa-brands fa-google"></i> Google
@@ -414,7 +370,6 @@
             </div>
         </div>
     </div>
-
     <!-- About Our Website Modal (เกี่ยวกับเว็บของเรา) -->
     <div class="about-modal-overlay" id="about-modal-overlay" aria-hidden="true">
         <div class="about-modal-card" role="dialog" aria-modal="true" aria-labelledby="about-modal-title">
@@ -422,7 +377,6 @@
             <button class="about-close-btn" id="btn-close-about-modal" aria-label="Close About Modal">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-
             <!-- Modal Header -->
             <div class="about-modal-header">
                 <div class="about-header-top">
@@ -437,7 +391,6 @@
                             เชื่อมโยงทุกการสื่อสารอย่างไร้รอยต่อ</p>
                     </div>
                 </div>
-
                 <!-- Tab Navigation Buttons -->
                 <div class="about-tabs" role="tablist">
                     <button type="button" class="about-tab-btn active" data-tab="tab-overview" role="tab"
@@ -460,7 +413,6 @@
                     </button>
                 </div>
             </div>
-
             <!-- Tab Contents Container -->
             <div class="about-modal-body">
                 <!-- TAB 1: ภาพรวมเว็บ (Overview) -->
@@ -476,7 +428,6 @@
                                 ให้เป็นข้อความและเสียงพูดภาษาไทยแบบทันที (Real-time)</p>
                         </div>
                     </div>
-
                     <!-- 3 Pillars Grid -->
                     <div class="about-grid-3">
                         <div class="about-feature-box">
@@ -498,7 +449,6 @@
                                 ช่วยให้ผู้ร่วมสนทนาที่ไม่ได้จ้องหน้าจอสามารถได้ยินข้อความแปลได้ทันที</p>
                         </div>
                     </div>
-
                     <!-- Stats Counter Row -->
                     <div class="about-stats-row">
                         <div class="about-stat-item">
@@ -519,14 +469,12 @@
                         </div>
                     </div>
                 </div>
-
                 <!-- TAB 2: ฟังก์ชันและบริการ (Services & Features) -->
                 <div class="about-tab-pane" id="tab-services">
                     <div class="about-section-heading">
                         <h3><i class="fa-solid fa-layer-group"></i> บริการและฟีเจอร์เด่นของ SignSubs</h3>
                         <p>ครบครันทั้งการตรวจจับ แปลผล เรียบเรียงประโยค และอ่านออกเสียง</p>
                     </div>
-
                     <div class="about-services-grid">
                         <div class="about-service-card">
                             <div class="service-icon"><i class="fa-solid fa-video"></i></div>
@@ -536,7 +484,6 @@
                                     แสดงผลคำที่ตรวจพบพร้อมแถบเปอร์เซ็นต์ความเชื่อมั่น (Confidence Score) ทันที</p>
                             </div>
                         </div>
-
                         <div class="about-service-card">
                             <div class="service-icon"><i class="fa-solid fa-bullhorn"></i></div>
                             <div class="service-content">
@@ -545,7 +492,6 @@
                                     "อ่านเสียง" หรือเปิดโหมดอ่านอัตโนมัติ</p>
                             </div>
                         </div>
-
                         <div class="about-service-card">
                             <div class="service-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
                             <div class="service-content">
@@ -554,7 +500,6 @@
                                     เหมาะสำหรับให้ผู้ใช้แปลตนเองหรือหันกล้องไปแปลผู้อื่น</p>
                             </div>
                         </div>
-
                         <div class="about-service-card">
                             <div class="service-icon"><i class="fa-solid fa-spell-check"></i></div>
                             <div class="service-content">
@@ -563,7 +508,6 @@
                                     "ลบคำล่าสุด" และปุ่ม "ล้างประโยคทั้งหมด"</p>
                             </div>
                         </div>
-
                         <div class="about-service-card">
                             <div class="service-icon"><i class="fa-solid fa-crosshairs"></i></div>
                             <div class="service-content">
@@ -572,7 +516,6 @@
                                     ช่วยให้ผู้ใช้จัดวางตำแหน่งมือให้อยู่ในจุดโฟกัสที่ดีที่สุดสำหรับ AI</p>
                             </div>
                         </div>
-
                         <div class="about-service-card">
                             <div class="service-icon"><i class="fa-solid fa-user-shield"></i></div>
                             <div class="service-content">
@@ -583,14 +526,12 @@
                         </div>
                     </div>
                 </div>
-
                 <!-- TAB 3: การทำงานของ AI (AI Tech & Architecture) -->
                 <div class="about-tab-pane" id="tab-tech">
                     <div class="about-section-heading">
                         <h3><i class="fa-solid fa-brain"></i> สถาปัตยกรรมและเทคโนโลยี AI เบื้องหลัง</h3>
                         <p>การผสมผสานระหว่าง Computer Vision และ Deep Learning ระดับสูง</p>
                     </div>
-
                     <div class="about-pipeline-flow">
                         <!-- Step 1 -->
                         <div class="pipeline-step">
@@ -602,7 +543,6 @@
                                     ช่วยลดขนาดข้อมูลภาพและตัดสิ่งรบกวนจากพื้นหลังได้อย่างมีประสิทธิภาพ</p>
                             </div>
                         </div>
-
                         <!-- Step 2 -->
                         <div class="pipeline-step">
                             <div class="step-badge">02</div>
@@ -612,7 +552,6 @@
                                     เพื่อให้โมเดลเข้าใจว่ามือมีการเคลื่อนที่ไปในทิศทางใด ไม่ใช่แค่ดูจากภาพนิ่ง</p>
                             </div>
                         </div>
-
                         <!-- Step 3 -->
                         <div class="pipeline-step">
                             <div class="step-badge">03</div>
@@ -624,7 +563,6 @@
                                     ช่วยให้จำแนกท่าทางภาษามือได้อย่างแม่นยำสูง</p>
                             </div>
                         </div>
-
                         <!-- Step 4 -->
                         <div class="pipeline-step">
                             <div class="step-badge">04</div>
@@ -637,7 +575,6 @@
                             </div>
                         </div>
                     </div>
-
                     <!-- Tech Tags Pill Cloud -->
                     <div class="about-tech-stack">
                         <span class="tech-tag"><i class="fa-brands fa-python"></i> Python 3.10+</span>
@@ -650,14 +587,12 @@
                         <span class="tech-tag"><i class="fa-solid fa-database"></i> SQLite DB</span>
                     </div>
                 </div>
-
                 <!-- TAB 4: วิธีใช้งาน & ท่าทาง (Guide & Gestures) -->
                 <div class="about-tab-pane" id="tab-guide">
                     <div class="about-section-heading">
                         <h3><i class="fa-solid fa-book-open"></i> คู่มือการใช้งานและสัญลักษณ์มือที่รองรับ</h3>
                         <p>เริ่มต้นใช้งานได้ง่ายๆ ใน 3 สเต็ป</p>
                     </div>
-
                     <div class="about-steps-grid">
                         <div class="about-step-card">
                             <div class="step-num">ขั้นที่ 1</div>
@@ -666,7 +601,6 @@
                             <p>แตะปุ่ม <strong>"เริ่มเปิดกล้องแปล"</strong> หรือปุ่มกล้องที่มุมจอ แล้วกดยินยอม (Allow)
                                 ให้เบราว์เซอร์เข้าถึงกล้องเว็บแคมหรือกล้องมือถือ</p>
                         </div>
-
                         <div class="about-step-card">
                             <div class="step-num">ขั้นที่ 2</div>
                             <div class="step-card-icon"><i class="fa-solid fa-hand-sparkles"></i></div>
@@ -674,7 +608,6 @@
                             <p>ยกมือขึ้นมาหน้ากล้องให้อยู่ในกรอบเลเซอร์ HUD โดยให้มีแสงสว่างสม่ำเสมอ เพื่อให้ AI
                                 ตรวจจับจุดข้อต่อมือได้อย่างคมชัด</p>
                         </div>
-
                         <div class="about-step-card">
                             <div class="step-num">ขั้นที่ 3</div>
                             <div class="step-card-icon"><i class="fa-solid fa-comment-dots"></i></div>
@@ -683,11 +616,9 @@
                                 จากนั้นแตะปุ่ม <strong>"อ่านเสียง"</strong> เพื่อฟังเสียงพูดไทย</p>
                         </div>
                     </div>
-
                     <div class="gestures-section-title">
                         <h4><i class="fa-solid fa-hands"></i> สัญลักษณ์ที่ระบบรองรับในปัจจุบัน</h4>
                     </div>
-
                     <div class="gestures-grid">
                         <div class="gesture-badge-card">
                             <span class="gesture-code">1</span>
@@ -733,14 +664,12 @@
                         </div>
                     </div>
                 </div>
-
                 <!-- TAB 5: ผู้พัฒนาและติดต่อ (Contact & Team) -->
                 <div class="about-tab-pane" id="tab-contact">
                     <div class="about-section-heading">
                         <h3><i class="fa-solid fa-address-book"></i> ข้อมูลโครงการและช่องทางติดต่อ</h3>
                         <p>ร่วมพัฒนาและสร้างสรรค์เทคโนโลยีเพื่อสังคม</p>
                     </div>
-
                     <div class="contact-cards-grid">
                         <div class="contact-box">
                             <div class="contact-box-icon"><i class="fa-solid fa-code"></i></div>
@@ -751,7 +680,6 @@
                                 <span><i class="fa-solid fa-envelope"></i> contact@signsubs.ai</span>
                             </div>
                         </div>
-
                         <div class="contact-box">
                             <div class="contact-box-icon"><i class="fa-solid fa-lightbulb"></i></div>
                             <h4>วิสัยทัศน์และการพัฒนาต่อยอด</h4>
@@ -765,7 +693,6 @@
                     </div>
                 </div>
             </div>
-
             <!-- Modal Footer -->
             <div class="about-modal-footer">
                 <div class="about-footer-note">
@@ -781,13 +708,84 @@
             </div>
         </div>
     </div>
-
     <!-- Supabase JS Library -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- MediaPipe Holistic for In-Browser Real-Time Skeleton Tracking -->
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/holistic/holistic.js" crossorigin="anonymous"></script>
-    <script src="../static/js/app.js?v=1793720001"></script>
+    <!-- Translation History Modal -->
+    <div class="about-modal-overlay" id="history-modal-overlay" aria-hidden="true">
+        <div class="about-modal-card" style="max-width: 680px;" role="dialog" aria-modal="true">
+            <button class="about-close-btn" id="btn-close-history-modal" aria-label="Close History Modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="about-modal-header">
+                <div class="about-header-icon" style="background: rgba(99, 102, 241, 0.2); color: #818cf8;">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div>
+                    <h2 id="history-modal-title">ประวัติการแปลภาษามือ</h2>
+                    <p id="history-modal-subtitle">รายการคำศัพท์และประโยคที่บันทึกโดยระบบ AI</p>
+                </div>
+            </div>
+            <div class="about-modal-body" style="padding: 16px 24px; max-height: 400px; overflow-y: auto;">
+                <div id="history-modal-content">
+                    <p style="text-align: center; color: var(--text-tertiary); padding: 20px;">กำลังโหลดประวัติการแปล...</p>
+                </div>
+            </div>
+            <div class="about-modal-footer" style="padding: 14px 24px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.8rem; color: #94a3b8;"><i class="fa-solid fa-circle-check" style="color: #10b981;"></i> บันทึกข้อมูลอัตโนมัติลงฐานข้อมูล</span>
+                <button type="button" class="btn-about-close" id="btn-history-refresh" style="background: rgba(99,102,241,0.2); border: 1px solid rgba(99,102,241,0.4); color: #fff; padding: 6px 14px; border-radius: 8px; cursor: pointer;">
+                    <i class="fa-solid fa-arrows-rotate"></i> รีเฟรช
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- User Profile Modal -->
+    <div class="about-modal-overlay" id="profile-modal-overlay" aria-hidden="true">
+        <div class="about-modal-card" style="max-width: 480px;" role="dialog" aria-modal="true">
+            <button class="about-close-btn" id="btn-close-profile-modal" aria-label="Close Profile Modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="about-modal-header">
+                <div class="about-header-icon" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">
+                    <i class="fa-solid fa-id-badge"></i>
+                </div>
+                <div>
+                    <h2>ข้อมูลบัญชีผู้ใช้งาน</h2>
+                    <p>รายละเอียดสมาชิกและสิทธิ์การเข้าถึงระบบ</p>
+                </div>
+            </div>
+            <div class="about-modal-body" style="padding: 20px 24px;">
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 20px; padding: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px;">
+                    <div id="profile-avatar-display" style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 700; color: #fff;">U</div>
+                    <div>
+                        <div id="profile-username-val" style="font-size: 1.1rem; font-weight: 600; color: #fff;">Guest</div>
+                        <div id="profile-email-val" style="font-size: 0.85rem; color: #94a3b8;">user@signsubs.ai</div>
+                    </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 12px; font-size: 0.9rem;">
+                    <div style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.06);">
+                        <span style="color: #94a3b8;">สถานะบัญชี</span>
+                        <span id="profile-status-val" style="color: #10b981; font-weight: 500;"><i class="fa-solid fa-circle-check"></i> พร้อมใช้งาน</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.06);">
+                        <span style="color: #94a3b8;">ระดับสิทธิ์ (Role)</span>
+                        <span id="profile-role-val" style="color: #818cf8; font-weight: 600;">Member</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #94a3b8;">การเชื่อมต่อเซิร์ฟเวอร์</span>
+                        <span style="color: #38bdf8; font-family: monospace;">SQLite / Flask</span>
+                    </div>
+                </div>
+            </div>
+            <div class="about-modal-footer" style="padding: 14px 24px; display: flex; justify-content: flex-end; gap: 10px;">
+                <a href="/admin" id="profile-btn-goto-admin" style="display: none; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-size: 0.88rem; font-weight: 500;">
+                    <i class="fa-solid fa-lock"></i> ไปยังระบบหลังบ้าน
+                </a>
+            </div>
+        </div>
+    </div>
+    <script src="/static/js/app.js"></script>
 </body>
-
 </html>

@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="th">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -28,13 +27,11 @@
             --radius-lg: 20px;
             --radius-md: 12px;
         }
-
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-
         body {
             font-family: 'Kanit', 'Outfit', sans-serif;
             background-color: var(--bg-dark);
@@ -47,7 +44,6 @@
             overflow: hidden;
             padding: 20px;
         }
-
         /* Ambient Glow Backgrounds */
         .glow-orb {
             position: absolute;
@@ -56,7 +52,6 @@
             pointer-events: none;
             z-index: 0;
         }
-
         .orb-1 {
             width: 450px;
             height: 450px;
@@ -64,7 +59,6 @@
             top: -100px;
             left: -100px;
         }
-
         .orb-2 {
             width: 400px;
             height: 400px;
@@ -72,7 +66,6 @@
             bottom: -100px;
             right: -100px;
         }
-
         .login-container {
             position: relative;
             z-index: 10;
@@ -87,24 +80,20 @@
             -webkit-backdrop-filter: blur(20px);
             animation: fadeIn 0.5s ease-out;
         }
-
         @keyframes fadeIn {
             from {
                 opacity: 0;
                 transform: translateY(15px);
             }
-
             to {
                 opacity: 1;
                 transform: translateY(0);
             }
         }
-
         .brand-header {
             text-align: center;
             margin-bottom: 28px;
         }
-
         .brand-icon {
             width: 60px;
             height: 60px;
@@ -118,7 +107,6 @@
             color: #fff;
             box-shadow: 0 0 25px var(--primary-glow);
         }
-
         .brand-title {
             font-family: 'Outfit', 'Kanit', sans-serif;
             font-size: 1.6rem;
@@ -128,13 +116,11 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
-
         .brand-subtitle {
             font-size: 0.88rem;
             color: var(--text-muted);
             margin-top: 4px;
         }
-
         .admin-badge {
             display: inline-flex;
             align-items: center;
@@ -148,11 +134,9 @@
             font-weight: 500;
             margin-top: 10px;
         }
-
         .form-group {
             margin-bottom: 20px;
         }
-
         .form-label {
             display: block;
             font-size: 0.88rem;
@@ -160,13 +144,11 @@
             margin-bottom: 8px;
             color: #cbd5e1;
         }
-
         .input-wrapper {
             position: relative;
             display: flex;
             align-items: center;
         }
-
         .input-wrapper i.input-icon {
             position: absolute;
             left: 14px;
@@ -175,7 +157,6 @@
             pointer-events: none;
             transition: color 0.2s;
         }
-
         .input-control {
             width: 100%;
             padding: 13px 14px 13px 42px;
@@ -188,18 +169,15 @@
             outline: none;
             transition: all 0.25s;
         }
-
         .input-control:focus {
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
             background: rgba(15, 23, 42, 0.85);
         }
-
         .input-control:focus+.input-icon,
         .input-wrapper:focus-within i.input-icon {
             color: var(--primary);
         }
-
         .toggle-pw-btn {
             position: absolute;
             right: 14px;
@@ -211,11 +189,9 @@
             padding: 4px;
             transition: color 0.2s;
         }
-
         .toggle-pw-btn:hover {
             color: #fff;
         }
-
         .alert-box {
             display: none;
             padding: 12px 14px;
@@ -225,13 +201,11 @@
             align-items: center;
             gap: 10px;
         }
-
         .alert-error {
             background: rgba(239, 68, 68, 0.15);
             border: 1px solid rgba(239, 68, 68, 0.35);
             color: #fca5a5;
         }
-
         .btn-submit {
             width: 100%;
             padding: 14px;
@@ -251,23 +225,19 @@
             box-shadow: 0 8px 20px -6px var(--primary-glow);
             margin-top: 8px;
         }
-
         .btn-submit:hover {
             transform: translateY(-2px);
             box-shadow: 0 12px 24px -6px rgba(99, 102, 241, 0.5);
             background: linear-gradient(135deg, #7073f4, #4338ca);
         }
-
         .btn-submit:active {
             transform: translateY(0);
         }
-
         .btn-submit:disabled {
             opacity: 0.6;
             cursor: not-allowed;
             transform: none;
         }
-
         .demo-hint {
             margin-top: 22px;
             padding: 12px;
@@ -278,7 +248,6 @@
             color: var(--text-muted);
             text-align: center;
         }
-
         .demo-hint code {
             color: #38bdf8;
             background: rgba(56, 189, 248, 0.1);
@@ -286,7 +255,6 @@
             border-radius: 4px;
             font-family: monospace;
         }
-
         .back-link {
             display: block;
             text-align: center;
@@ -296,17 +264,14 @@
             font-size: 0.88rem;
             transition: color 0.2s;
         }
-
         .back-link:hover {
             color: #fff;
         }
     </style>
 </head>
-
 <body>
     <div class="glow-orb orb-1"></div>
     <div class="glow-orb orb-2"></div>
-
     <div class="login-container">
         <div class="brand-header">
             <div class="brand-icon">
@@ -318,12 +283,10 @@
                 <i class="fa-solid fa-lock"></i> เขตควบคุมเฉพาะผู้ดูแลระบบ
             </div>
         </div>
-
         <div class="alert-box alert-error" id="login-alert">
             <i class="fa-solid fa-circle-exclamation"></i>
             <span id="login-alert-text">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</span>
         </div>
-
         <form id="admin-login-form">
             <div class="form-group">
                 <label class="form-label" for="admin-username">ชื่อผู้ใช้หรืออีเมลผู้ดูแล</label>
@@ -333,7 +296,6 @@
                         autocomplete="username">
                 </div>
             </div>
-
             <div class="form-group">
                 <label class="form-label" for="admin-password">รหัสผ่าน</label>
                 <div class="input-wrapper">
@@ -345,29 +307,24 @@
                     </button>
                 </div>
             </div>
-
             <button type="submit" class="btn-submit" id="btn-login-submit">
                 <span>เข้าสู่ระบบหลังบ้าน</span>
                 <i class="fa-solid fa-arrow-right"></i>
             </button>
         </form>
-
         <div class="demo-hint">
             <i class="fa-solid fa-circle-info"></i> บัญชีเริ่มต้น: ผู้ใช้ <code>admin</code> | รหัสผ่าน
             <code>123456</code>
         </div>
-
-        <a href="index.html" class="back-link">
+        <a href="/" class="back-link">
             <i class="fa-solid fa-arrow-left"></i> กลับสู่หน้าหลัก SignSubs
         </a>
     </div>
-
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         const SUPABASE_URL = 'https://yotvhpskwnmhupvaxenf.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_z8cNBJEv-QhG8ULD8yg63A_RdZeaXGa';
         let supabaseClient = null;
-
         if (window.supabase && typeof window.supabase.createClient === 'function') {
             try {
                 supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -375,7 +332,6 @@
                 console.warn("Supabase initialization error:", e);
             }
         }
-
         const form = document.getElementById('admin-login-form');
         const alertBox = document.getElementById('login-alert');
         const alertText = document.getElementById('login-alert-text');
@@ -383,7 +339,6 @@
         const btnTogglePw = document.getElementById('btn-toggle-pw');
         const pwInput = document.getElementById('admin-password');
         const usernameInput = document.getElementById('admin-username');
-
         if (btnTogglePw && pwInput) {
             btnTogglePw.addEventListener('click', () => {
                 const isPassword = pwInput.type === 'password';
@@ -391,64 +346,77 @@
                 btnTogglePw.innerHTML = isPassword ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
             });
         }
-
         if (form) {
             form.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 if (alertBox) alertBox.style.display = 'none';
-
                 const username = usernameInput ? usernameInput.value.trim() : '';
                 const password = pwInput ? pwInput.value : '';
-
                 if (!username || !password) return;
-
                 if (btnSubmit) {
                     btnSubmit.disabled = true;
                     btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังตรวจสอบสิทธิ์...';
                 }
-
                 try {
-                    if (!supabaseClient) {
-                        throw new Error("Supabase Client is not initialized");
-                    }
-
-                    // ใช้ชื่อตัวแปร supaUsers และ supaErr ให้สอดคล้องกัน
-                    const { data: supaUsers, error: supaErr } = await supabaseClient
-                        .from('users')
-                        .select('*')
-                        .or(`username.eq.${username},email.eq.${username}`)
-                        .eq('password', password)
-                        .eq('role', 'admin')
-                        .limit(1);
-
-                    if (!supaErr && supaUsers && supaUsers.length > 0) {
+                    // 1. Primary: Flask Backend Admin Login Session
+                    const res = await fetch('/admin/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password })
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
                         if (btnSubmit) btnSubmit.innerHTML = '<i class="fa-solid fa-check"></i> สำเร็จ! กำลังเข้าสู่ระบบ...';
-
-                        localStorage.setItem('signsubs_current_user', JSON.stringify(supaUsers[0]));
-
+                        localStorage.setItem('signsubs_current_user', JSON.stringify({
+                            username: username,
+                            role: 'admin'
+                        }));
                         setTimeout(() => {
-                            window.location.href = 'admin.html';
-                        }, 1000);
-                    } else {
-                        if (alertText) alertText.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง หรือคุณไม่มีสิทธิ์เข้าถึงระบบ Admin';
+                            window.location.href = data.redirect || '/admin';
+                        }, 400);
+                        return;
+                    } else if (res.status === 400 || res.status === 403 || res.status === 401) {
+                        if (alertText) alertText.textContent = data.message || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง หรือคุณไม่มีสิทธิ์เข้าถึงระบบ Admin';
                         if (alertBox) alertBox.style.display = 'flex';
                         if (btnSubmit) {
                             btnSubmit.disabled = false;
                             btnSubmit.innerHTML = '<span>เข้าสู่ระบบหลังบ้าน</span> <i class="fa-solid fa-arrow-right"></i>';
                         }
+                        return;
                     }
-                } catch (err) {
-                    console.error(err);
-                    if (alertText) alertText.textContent = 'เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์';
-                    if (alertBox) alertBox.style.display = 'flex';
-                    if (btnSubmit) {
-                        btnSubmit.disabled = false;
-                        btnSubmit.innerHTML = '<span>เข้าสู่ระบบหลังบ้าน</span> <i class="fa-solid fa-arrow-right"></i>';
+                } catch (fetchErr) {
+                    console.warn("Backend admin login network error, trying Supabase fallback:", fetchErr);
+                }
+                // 2. Fallback: Supabase if running in isolated client mode
+                try {
+                    if (supabaseClient) {
+                        const { data: supaUsers, error: supaErr } = await supabaseClient
+                            .from('users')
+                            .select('*')
+                            .or(`username.eq.${username},email.eq.${username}`)
+                            .eq('password', password)
+                            .eq('role', 'admin')
+                            .limit(1);
+                        if (!supaErr && supaUsers && supaUsers.length > 0) {
+                            if (btnSubmit) btnSubmit.innerHTML = '<i class="fa-solid fa-check"></i> สำเร็จ! กำลังเข้าสู่ระบบ...';
+                            localStorage.setItem('signsubs_current_user', JSON.stringify(supaUsers[0]));
+                            setTimeout(() => {
+                                window.location.href = '/admin';
+                            }, 500);
+                            return;
+                        }
                     }
+                } catch (sbErr) {
+                    console.warn("Supabase fallback error:", sbErr);
+                }
+                if (alertText) alertText.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง หรือคุณไม่มีสิทธิ์เข้าถึงระบบ Admin';
+                if (alertBox) alertBox.style.display = 'flex';
+                if (btnSubmit) {
+                    btnSubmit.disabled = false;
+                    btnSubmit.innerHTML = '<span>เข้าสู่ระบบหลังบ้าน</span> <i class="fa-solid fa-arrow-right"></i>';
                 }
             });
         }
     </script>
 </body>
-
 </html>

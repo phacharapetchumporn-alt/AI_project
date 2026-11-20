@@ -3,7 +3,6 @@
  * Handles interactive dashboard analytics, user CRUD, gesture vocab management,
  * translation logs, audit logs, and system settings.
  */
-
 document.addEventListener('DOMContentLoaded', () => {
     // State Store
     const state = {
@@ -15,7 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
         settings: {},
         chartInstance: null
     };
-
     // DOM Elements
     const sidebar = document.getElementById('admin-sidebar');
     const btnMobileMenu = document.getElementById('btn-mobile-menu');
@@ -24,7 +22,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const pageTitle = document.getElementById('page-title');
     const btnRefresh = document.getElementById('btn-refresh-data');
     const toastContainer = document.getElementById('toast-container');
-
     // ==========================================================================
     // Toast Notification System
     // ==========================================================================
@@ -44,7 +41,6 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => toast.remove(), 300);
         }, 3500);
     }
-
     // ==========================================================================
     // View Switcher & Mobile Menu
     // ==========================================================================
@@ -56,11 +52,9 @@ document.addEventListener('DOMContentLoaded', () => {
         logs: '<i class="fa-solid fa-shield-virus"></i> บันทึกกิจกรรมระบบ (System Audit Logs)',
         settings: '<i class="fa-solid fa-sliders"></i> ตั้งค่าระบบและโมเดล AI (System Settings)'
     };
-
     window.adminSwitchView = function (viewName) {
         if (!viewName) return;
         state.currentView = viewName;
-
         // Update nav items
         navButtons.forEach(btn => {
             if (btn.getAttribute('data-view') === viewName) {
@@ -69,7 +63,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 btn.classList.remove('active');
             }
         });
-
         // Update view panes
         viewPanes.forEach(pane => {
             if (pane.id === `view-${viewName}`) {
@@ -78,17 +71,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 pane.classList.remove('active');
             }
         });
-
         // Update Title
         if (pageTitle && VIEW_TITLES[viewName]) {
             pageTitle.innerHTML = VIEW_TITLES[viewName];
         }
-
         // Close mobile drawer if open
         if (sidebar && sidebar.classList.contains('open')) {
             sidebar.classList.remove('open');
         }
-
         // Load data for view
         if (viewName === 'overview') loadOverviewStats();
         else if (viewName === 'users') loadUsers();
@@ -97,27 +87,23 @@ document.addEventListener('DOMContentLoaded', () => {
         else if (viewName === 'logs') loadLogs();
         else if (viewName === 'settings') loadSettings();
     };
-
     navButtons.forEach(btn => {
         btn.addEventListener('click', () => {
             const targetView = btn.getAttribute('data-view');
             window.adminSwitchView(targetView);
         });
     });
-
     if (btnMobileMenu) {
         btnMobileMenu.addEventListener('click', () => {
             sidebar.classList.toggle('open');
         });
     }
-
     if (btnRefresh) {
         btnRefresh.addEventListener('click', () => {
             window.adminSwitchView(state.currentView);
             showToast('รีเฟรชข้อมูลเรียบร้อยแล้ว');
         });
     }
-
     // ==========================================================================
     // 1. OVERVIEW DASHBOARD
     // ==========================================================================
@@ -126,26 +112,21 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await fetch('/api/admin/stats');
             if (!res.ok) throw new Error('Cannot fetch stats');
             const data = await res.json();
-
             // Populate cards
             document.getElementById('stat-total-users').textContent = data.total_users || 0;
             document.getElementById('stat-active-users').textContent = `ผู้ดูแล ${data.total_admins || 1} คน / ใช้งานล่าสุด ${data.active_users || 0} คน`;
             document.getElementById('sidebar-user-count').textContent = data.total_users || 0;
-
             document.getElementById('stat-total-translations').textContent = data.total_translations || 0;
             document.getElementById('stat-avg-confidence').textContent = `ความแม่นยำเฉลี่ย ${data.avg_confidence || 97.5}%`;
-
             document.getElementById('stat-total-gestures').textContent = data.total_gestures || 0;
             document.getElementById('sidebar-gesture-count').textContent = data.total_gestures || 0;
             document.getElementById('stat-active-gestures').textContent = `เปิดใช้งาน ${data.active_gestures || 0} ท่าทาง`;
-
             // AI Status
             if (data.ai_engine) {
                 document.getElementById('stat-ai-status').textContent = 'Online';
                 document.getElementById('stat-ai-device').textContent = `${data.ai_engine.device || 'CPU'} | Ready`;
                 document.getElementById('ai-engine-status-text').textContent = 'Bi-LSTM Ready';
             }
-
             // Specs
             if (data.system) {
                 document.getElementById('spec-python').textContent = data.system.python_version || 'Python 3.x';
@@ -153,34 +134,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('spec-ssl').textContent = data.system.is_ssl ? 'Active (HTTPS)' : 'HTTP (Local)';
                 document.getElementById('spec-ssl').style.color = data.system.is_ssl ? 'var(--accent-green)' : 'var(--accent-yellow)';
             }
-
             // Render Recent Translations Table
             renderOverviewRecent(data.recent_translations || []);
-
             // Render Chart
             renderWeeklyChart(data.weekly_stats || []);
-
             // Current admin info
             if (data.current_user) {
                 document.getElementById('sidebar-admin-name').textContent = data.current_user.username || 'Admin';
                 const initials = (data.current_user.username || 'AD').substring(0, 2).toUpperCase();
                 document.getElementById('sidebar-admin-avatar').textContent = initials;
             }
-
         } catch (err) {
             console.error('Error loading overview stats:', err);
         }
     }
-
     function renderOverviewRecent(items) {
         const tbody = document.getElementById('overview-recent-translations');
         if (!tbody) return;
-
         if (items.length === 0) {
             tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-tertiary); padding: 24px;">ยังไม่มีประวัติการแปล</td></tr>`;
             return;
         }
-
         tbody.innerHTML = items.map(item => `
             <tr>
                 <td><span style="font-weight: 500;">${item.username || 'Guest'}</span></td>
@@ -196,19 +170,15 @@ document.addEventListener('DOMContentLoaded', () => {
             </tr>
         `).join('');
     }
-
     function renderWeeklyChart(weeklyData) {
         const canvas = document.getElementById('chart-translations');
         if (!canvas) return;
-
         const ctx = canvas.getContext('2d');
         if (state.chartInstance) {
             state.chartInstance.destroy();
         }
-
         const labels = weeklyData.map(d => d.date);
         const counts = weeklyData.map(d => d.count);
-
         state.chartInstance = new Chart(ctx, {
             type: 'line',
             data: {
@@ -252,13 +222,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================================================
     const SUPABASE_URL = 'https://yotvhpskwnmhupvaxenf.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_z8cNBJEv-QhG8ULD8yg63A_RdZeaXGa';
-
     // สร้าง client ทันทีโดยอ้างอิงจาก window.supabase
     let supabaseClient = null;
     if (window.supabase && typeof window.supabase.createClient === 'function') {
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
-
     // ==========================================================================
     // 2. USER MANAGEMENT
     // ==========================================================================
@@ -271,59 +239,50 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnCloseUserModal = document.getElementById('btn-close-user-modal');
     const btnCancelUserModal = document.getElementById('btn-cancel-user-modal');
     const formUserSave = document.getElementById('form-user-save');
-
     async function loadUsers() {
         try {
-            // 1. ดึงข้อมูลผู้ใช้ทั้งหมดจากตาราง users ใน Supabase เรียงจากล่าสุดไปเก่าสุด
-            const { data: users, error } = await supabaseClient
-                .from('users')
-                .select('*')
-
-            if (error) {
-                console.error("Error fetching users:", error);
-                throw new Error('Cannot fetch users from Supabase');
+            // 1. First fetch users from Flask backend SQLite database
+            const res = await fetch('/api/admin/users');
+            if (res.ok) {
+                const users = await res.json();
+                state.users = Array.isArray(users) ? users : [];
+                renderUsersTable();
+                return;
             }
-
-            // 2. เก็บข้อมูลลงใน state ของระบบหน้าแอดมิน
-            state.users = users || [];
-
-            // 3. เรียกฟังก์ชันวาดตารางเดิมที่มีอยู่แล้วในระบบ
-            renderUsersTable();
-
+            // 2. Fallback to Supabase if available
+            if (supabaseClient) {
+                const { data: users, error } = await supabaseClient.from('users').select('*');
+                if (!error && users) {
+                    state.users = users;
+                    renderUsersTable();
+                    return;
+                }
+            }
+            throw new Error('Cannot fetch users');
         } catch (err) {
             console.error(err);
             showToast('เกิดข้อผิดพลาดในการโหลดรายชื่อผู้ใช้', 'error');
         }
     }
-
-    // เรียกใช้งานฟังก์ชันเมื่อหน้าเว็บโหลดเสร็จ
-    document.addEventListener('DOMContentLoaded', () => {
-        loadUsers();
-    });
-
     function renderUsersTable() {
         if (!usersTableBody) return;
         const query = usersSearchInput ? usersSearchInput.value.toLowerCase().trim() : '';
         const roleFilter = usersFilterRole ? usersFilterRole.value : '';
         const statusFilter = usersFilterStatus ? usersFilterStatus.value : '';
-
         const filtered = state.users.filter(u => {
             const matchQuery = !query || u.username.toLowerCase().includes(query) || u.email.toLowerCase().includes(query);
             const matchRole = !roleFilter || u.role === roleFilter;
             const matchStatus = !statusFilter || (u.status || 'active') === statusFilter;
             return matchQuery && matchRole && matchStatus;
         });
-
         if (filtered.length === 0) {
             usersTableBody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-tertiary); padding: 32px;">ไม่พบข้อมูลผู้ใช้งานที่ตรงกับเงื่อนไข</td></tr>`;
             return;
         }
-
         usersTableBody.innerHTML = filtered.map(u => {
             const initials = u.username.substring(0, 2).toUpperCase();
             const isAdmin = u.role === 'admin';
             const isBanned = u.status === 'banned';
-
             return `
                 <tr>
                     <td>
@@ -363,11 +322,9 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
         }).join('');
     }
-
     if (usersSearchInput) usersSearchInput.addEventListener('input', renderUsersTable);
     if (usersFilterRole) usersFilterRole.addEventListener('change', renderUsersTable);
     if (usersFilterStatus) usersFilterStatus.addEventListener('change', renderUsersTable);
-
     if (btnAddUser) {
         btnAddUser.addEventListener('click', () => {
             document.getElementById('modal-user-title').innerHTML = '<i class="fa-solid fa-user-plus"></i> เพิ่มผู้ใช้งานใหม่';
@@ -383,11 +340,9 @@ document.addEventListener('DOMContentLoaded', () => {
             modalUser.classList.add('active');
         });
     }
-
     window.openEditUserModal = function (userId) {
         const user = state.users.find(u => u.id === userId);
         if (!user) return;
-
         document.getElementById('modal-user-title').innerHTML = `<i class="fa-solid fa-user-pen"></i> แก้ไขผู้ใช้: ${user.username}`;
         document.getElementById('user-form-id').value = user.id;
         document.getElementById('user-form-username').value = user.username;
@@ -400,13 +355,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('user-form-status').value = user.status || 'active';
         modalUser.classList.add('active');
     };
-
     function closeUserModal() {
         modalUser.classList.remove('active');
     }
     if (btnCloseUserModal) btnCloseUserModal.addEventListener('click', closeUserModal);
     if (btnCancelUserModal) btnCancelUserModal.addEventListener('click', closeUserModal);
-
     if (formUserSave) {
         formUserSave.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -416,13 +369,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const password = document.getElementById('user-form-password').value;
             const role = document.getElementById('user-form-role').value;
             const status = document.getElementById('user-form-status').value;
-
             try {
                 if (id) {
                     // Update user
                     const payload = { email, role, status };
                     if (password) payload.password = password;
-
                     const res = await fetch(`/api/admin/users/${id}`, {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
@@ -449,10 +400,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
     window.deleteUser = async function (userId, username) {
         if (!confirm(`คุณต้องการลบผู้ใช้ "${username}" ใช่หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้`)) return;
-
         try {
             const res = await fetch(`/api/admin/users/${userId}`, { method: 'DELETE' });
             const data = await res.json();
@@ -463,7 +412,6 @@ document.addEventListener('DOMContentLoaded', () => {
             showToast(err.message, 'error');
         }
     };
-
     // ==========================================================================
     // 3. GESTURE VOCABULARY MANAGEMENT
     // ==========================================================================
@@ -475,7 +423,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnCloseGestureModal = document.getElementById('btn-close-gesture-modal');
     const btnCancelGestureModal = document.getElementById('btn-cancel-gesture-modal');
     const formGestureSave = document.getElementById('form-gesture-save');
-
     async function loadGestures() {
         try {
             const res = await fetch('/api/admin/gestures');
@@ -487,12 +434,10 @@ document.addEventListener('DOMContentLoaded', () => {
             showToast('เกิดข้อผิดพลาดในการโหลดคำศัพท์ภาษามือ', 'error');
         }
     }
-
     function renderGesturesTable() {
         if (!gesturesTableBody) return;
         const query = gesturesSearchInput ? gesturesSearchInput.value.toLowerCase().trim() : '';
         const catFilter = gesturesFilterCategory ? gesturesFilterCategory.value : '';
-
         const filtered = state.gestures.filter(g => {
             const matchQuery = !query ||
                 g.gesture_key.toLowerCase().includes(query) ||
@@ -501,15 +446,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const matchCat = !catFilter || g.category === catFilter;
             return matchQuery && matchCat;
         });
-
         if (filtered.length === 0) {
             gesturesTableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-tertiary); padding: 32px;">ไม่พบคำศัพท์ภาษามือที่ตรงกับเงื่อนไข</td></tr>`;
             return;
         }
-
         gesturesTableBody.innerHTML = filtered.map(g => {
             const isActive = g.is_active === 1;
-
             return `
                 <tr>
                     <td><code style="color: var(--accent-cyan); font-weight: 700; background: rgba(6,182,212,0.1); padding: 3px 8px; border-radius: 6px;">${g.gesture_key}</code></td>
@@ -542,10 +484,8 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
         }).join('');
     }
-
     if (gesturesSearchInput) gesturesSearchInput.addEventListener('input', renderGesturesTable);
     if (gesturesFilterCategory) gesturesFilterCategory.addEventListener('change', renderGesturesTable);
-
     if (btnAddGesture) {
         btnAddGesture.addEventListener('click', () => {
             document.getElementById('modal-gesture-title').innerHTML = '<i class="fa-solid fa-plus"></i> เพิ่มคำศัพท์ภาษามือ';
@@ -561,11 +501,9 @@ document.addEventListener('DOMContentLoaded', () => {
             modalGesture.classList.add('active');
         });
     }
-
     window.openEditGestureModal = function (id) {
         const item = state.gestures.find(g => g.id === id);
         if (!item) return;
-
         document.getElementById('modal-gesture-title').innerHTML = `<i class="fa-solid fa-pen-to-square"></i> แก้ไขคำศัพท์: ${item.name_th}`;
         document.getElementById('gesture-form-id').value = item.id;
         document.getElementById('gesture-form-key').value = item.gesture_key;
@@ -578,13 +516,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('gesture-form-status').value = String(item.is_active);
         modalGesture.classList.add('active');
     };
-
     function closeGestureModal() {
         modalGesture.classList.remove('active');
     }
     if (btnCloseGestureModal) btnCloseGestureModal.addEventListener('click', closeGestureModal);
     if (btnCancelGestureModal) btnCancelGestureModal.addEventListener('click', closeGestureModal);
-
     if (formGestureSave) {
         formGestureSave.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -596,7 +532,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const difficulty = document.getElementById('gesture-form-difficulty').value;
             const description = document.getElementById('gesture-form-desc').value.trim();
             const is_active = parseInt(document.getElementById('gesture-form-status').value, 10);
-
             try {
                 if (id) {
                     const res = await fetch(`/api/admin/gestures/${id}`, {
@@ -624,10 +559,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
     window.deleteGesture = async function (id, name) {
         if (!confirm(`คุณต้องการลบคำศัพท์ "${name}" ออกจากคลังใช่หรือไม่?`)) return;
-
         try {
             const res = await fetch(`/api/admin/gestures/${id}`, { method: 'DELETE' });
             const data = await res.json();
@@ -638,7 +571,6 @@ document.addEventListener('DOMContentLoaded', () => {
             showToast(err.message, 'error');
         }
     };
-
     // ==========================================================================
     // 4. TRANSLATION HISTORY
     // ==========================================================================
@@ -646,7 +578,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const translationsSearchInput = document.getElementById('translations-search-input');
     const btnClearTranslations = document.getElementById('btn-clear-translations');
     const btnExportTranslations = document.getElementById('btn-export-translations');
-
     async function loadTranslations() {
         try {
             const res = await fetch('/api/admin/translations');
@@ -658,23 +589,19 @@ document.addEventListener('DOMContentLoaded', () => {
             showToast('เกิดข้อผิดพลาดในการโหลดประวัติการแปล', 'error');
         }
     }
-
     function renderTranslationsTable() {
         if (!translationsTableBody) return;
         const query = translationsSearchInput ? translationsSearchInput.value.toLowerCase().trim() : '';
-
         const filtered = state.translations.filter(t => {
             return !query ||
                 (t.username || '').toLowerCase().includes(query) ||
                 (t.gesture_name || '').toLowerCase().includes(query) ||
                 (t.translation_text || '').toLowerCase().includes(query);
         });
-
         if (filtered.length === 0) {
             translationsTableBody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-tertiary); padding: 32px;">ไม่พบประวัติการแปล</td></tr>`;
             return;
         }
-
         translationsTableBody.innerHTML = filtered.map((t, idx) => `
             <tr>
                 <td style="color: var(--text-tertiary); font-size: 0.82rem;">#${t.id || (idx + 1)}</td>
@@ -696,9 +623,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </tr>
         `).join('');
     }
-
     if (translationsSearchInput) translationsSearchInput.addEventListener('input', renderTranslationsTable);
-
     window.deleteTranslationLog = async function (id) {
         try {
             const res = await fetch(`/api/admin/translations/${id}`, { method: 'DELETE' });
@@ -709,11 +634,9 @@ document.addEventListener('DOMContentLoaded', () => {
             showToast(err.message, 'error');
         }
     };
-
     if (btnClearTranslations) {
         btnClearTranslations.addEventListener('click', async () => {
             if (!confirm('คุณแน่ใจหรือไม่ว่าต้องการล้างประวัติการแปลทั้งหมด? ข้อมูลจะไม่สามารถกู้คืนได้')) return;
-
             try {
                 const res = await fetch('/api/admin/translations/clear', { method: 'POST' });
                 if (!res.ok) throw new Error('Error clearing translations');
@@ -724,20 +647,17 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
     if (btnExportTranslations) {
         btnExportTranslations.addEventListener('click', () => {
             window.location.href = '/api/admin/export/translations';
         });
     }
-
     // ==========================================================================
     // 5. SYSTEM & AUDIT LOGS
     // ==========================================================================
     const logsTableBody = document.getElementById('logs-table-body');
     const logsSearchInput = document.getElementById('logs-search-input');
     const btnClearLogs = document.getElementById('btn-clear-logs');
-
     async function loadLogs() {
         try {
             const res = await fetch('/api/admin/logs');
@@ -749,23 +669,19 @@ document.addEventListener('DOMContentLoaded', () => {
             showToast('เกิดข้อผิดพลาดในการโหลดบันทึกกิจกรรม', 'error');
         }
     }
-
     function renderLogsTable() {
         if (!logsTableBody) return;
         const query = logsSearchInput ? logsSearchInput.value.toLowerCase().trim() : '';
-
         const filtered = state.logs.filter(l => {
             return !query ||
                 l.action.toLowerCase().includes(query) ||
                 (l.actor || '').toLowerCase().includes(query) ||
                 (l.details || '').toLowerCase().includes(query);
         });
-
         if (filtered.length === 0) {
             logsTableBody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-tertiary); padding: 32px;">ไม่พบบันทึกกิจกรรม</td></tr>`;
             return;
         }
-
         logsTableBody.innerHTML = filtered.map(l => `
             <tr>
                 <td style="color: var(--text-tertiary); font-size: 0.82rem; white-space: nowrap;">${l.created_at}</td>
@@ -780,9 +696,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </tr>
         `).join('');
     }
-
     if (logsSearchInput) logsSearchInput.addEventListener('input', renderLogsTable);
-
     if (btnClearLogs) {
         btnClearLogs.addEventListener('click', async () => {
             if (!confirm('คุณต้องการล้างบันทึกกิจกรรมระบบทั้งหมดหรือไม่?')) return;
@@ -796,26 +710,22 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
     // ==========================================================================
     // 6. SYSTEM SETTINGS
     // ==========================================================================
     const settingsForm = document.getElementById('settings-form');
     const thresholdSlider = document.getElementById('setting-threshold');
     const thresholdDisplay = document.getElementById('threshold-val-display');
-
     if (thresholdSlider && thresholdDisplay) {
         thresholdSlider.addEventListener('input', () => {
             thresholdDisplay.textContent = `${thresholdSlider.value}%`;
         });
     }
-
     async function loadSettings() {
         try {
             const res = await fetch('/api/admin/settings');
             if (!res.ok) throw new Error('Cannot fetch settings');
             state.settings = await res.json();
-
             if (thresholdSlider && state.settings.confidence_threshold) {
                 thresholdSlider.value = state.settings.confidence_threshold;
                 thresholdDisplay.textContent = `${thresholdSlider.value}%`;
@@ -836,7 +746,6 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error(err);
         }
     }
-
     if (settingsForm) {
         settingsForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -847,7 +756,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 maintenance_mode: document.getElementById('setting-maintenance').checked ? 'true' : 'false',
                 announcement: document.getElementById('setting-announcement').value.trim()
             };
-
             try {
                 const res = await fetch('/api/admin/settings', {
                     method: 'POST',
@@ -862,7 +770,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
     // ==========================================================================
     // 7. TRANSLATION CAMERA CONTROLLER (server.py Integration)
     // ==========================================================================
@@ -879,21 +786,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const hudPrediction = document.getElementById('hud-prediction-text');
     const hudConfidence = document.getElementById('hud-confidence-val');
     const camStreamBox = document.getElementById('camera-stream-box');
-
     let isCamRunning = true;
     let camPollInterval = null;
-    const SERVER_URL = 'http://127.0.0.1:8000';
-
+    const SERVER_URL = window.location.origin;
     async function checkCameraServer() {
         if (!isCamRunning) return;
         try {
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 2000);
-
-            // Ping server.py status endpoint
-            const res = await fetch(`${SERVER_URL}/status`, { signal: controller.signal });
+            // Ping prediction/status endpoint on current server
+            const res = await fetch('/api/prediction', { signal: controller.signal });
             clearTimeout(timeoutId);
-
             if (res.ok) {
                 const data = await res.json();
                 setCameraOnline(data);
@@ -904,7 +807,6 @@ document.addEventListener('DOMContentLoaded', () => {
             setCameraOffline();
         }
     }
-
     function setCameraOnline(data) {
         if (camStatusDot) {
             camStatusDot.className = 'status-dot dot-green';
@@ -915,11 +817,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (camOfflineOverlay) {
             camOfflineOverlay.style.display = 'none';
         }
-
         if (camImg && (!camImg.src || camImg.src.includes('about:blank'))) {
             camImg.src = `${SERVER_URL}/video_feed?t=${Date.now()}`;
         }
-
         if (data) {
             if (hudPrediction && data.current_prediction) {
                 hudPrediction.textContent = data.current_prediction;
@@ -929,7 +829,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     }
-
     function setCameraOffline() {
         if (camStatusDot) {
             camStatusDot.className = 'status-dot dot-red';
@@ -947,13 +846,11 @@ document.addEventListener('DOMContentLoaded', () => {
             hudConfidence.textContent = '0.0%';
         }
     }
-
     if (btnCamToggle) {
         btnCamToggle.addEventListener('click', () => {
             isCamRunning = !isCamRunning;
             const textSpan = btnCamToggle.querySelector('.btn-cam-text');
             const icon = btnCamToggle.querySelector('i');
-
             if (isCamRunning) {
                 if (camImg) camImg.src = `${SERVER_URL}/video_feed?t=${Date.now()}`;
                 btnCamToggle.classList.remove('active');
@@ -970,7 +867,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
     if (btnCamRefresh) {
         btnCamRefresh.addEventListener('click', () => {
             if (camImg && isCamRunning) {
@@ -980,7 +876,6 @@ document.addEventListener('DOMContentLoaded', () => {
             checkCameraServer();
         });
     }
-
     if (btnCamFullscreen && camStreamBox) {
         btnCamFullscreen.addEventListener('click', () => {
             if (!document.fullscreenElement) {
@@ -992,7 +887,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
     if (btnRecheckServer) {
         btnRecheckServer.addEventListener('click', () => {
             if (camStatusText) camStatusText.textContent = 'กำลังทดสอบเชื่อมต่อ...';
@@ -1000,7 +894,6 @@ document.addEventListener('DOMContentLoaded', () => {
             checkCameraServer();
         });
     }
-
     if (btnCopyServerCmd) {
         btnCopyServerCmd.addEventListener('click', () => {
             const cmdText = document.getElementById('cmd-run-server')?.textContent || 'py -3.12 train_AI/server.py';
@@ -1011,7 +904,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
-
     // Monitor camera img load/error
     if (camImg) {
         camImg.addEventListener('error', () => {
@@ -1030,11 +922,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
     // Polling status
     checkCameraServer();
     camPollInterval = setInterval(checkCameraServer, 3000);
-
     // Initial Load
     loadOverviewStats();
 });
