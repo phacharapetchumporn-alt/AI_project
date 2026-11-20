@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+﻿document.addEventListener('DOMContentLoaded', () => {
     // DOM Elements - Camera & Translation
     const clientWebcam = document.getElementById('client-webcam');
     const flaskStream = document.getElementById('flask-stream');
@@ -1439,18 +1439,16 @@ document.addEventListener('DOMContentLoaded', () => {
             // Attempt Backend Login if not authenticated via Supabase and not local file
             if (!loginSuccess && !isLocalFile) {
                 try {
-                    // ตรวจสอบสถานะการเข้าสู่ระบบผ่าน Supabase
-                    if (!loginSuccess) {
-                        showAuthAlert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
-                        submitBtn.disabled = false;
-                        submitBtn.innerHTML = '<span>เข้าสู่ระบบ</span> <i class="fa-solid fa-arrow-right"></i>';
-                        return;
-                    }
+                    const res = await fetch(`${serverUrl}/api/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username: usernameInput, password: passwordInput })
+                    });
                     const data = await res.json();
                     if (res.ok && data.success) {
                         loginSuccess = true;
                         loggedInUserData = data.user;
-                    } else if (res.status === 401) {
+                    } else {
                         showAuthAlert(data.message || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
                         submitBtn.disabled = false;
                         submitBtn.innerHTML = '<span>เข้าสู่ระบบ</span> <i class="fa-solid fa-arrow-right"></i>';
@@ -1654,10 +1652,14 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const savedUser = JSON.parse(savedUserStr);
                 applyLoggedInUser(savedUser);
+                return;
             } catch (e) {
                 localStorage.removeItem('signsubs_current_user');
             }
         }
+
+        // Auto-open Login Modal when user visits the site without an active session
+        openAuthModal('login');
     }
 
     checkExistingAuth();

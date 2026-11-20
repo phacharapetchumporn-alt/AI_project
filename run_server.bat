@@ -1,4 +1,4 @@
-@echo off
+﻿@echo off
 chcp 65001 > nul
 title SignSubs AI Web Server
 
@@ -26,6 +26,12 @@ set PYTHON_PATH="C:\Users\User\AppData\Local\Microsoft\WindowsApps\PythonSoftwar
 if exist %PYTHON_PATH% (
     echo [INFO] Starting with Microsoft WindowsApps Python 3.12...
     %PYTHON_PATH% app.py %*
+    goto :done
+)
+
+if exist "%LOCALAPPDATA%\Python\bin\python.exe" (
+    echo [INFO] Starting with Python in LocalAppData...
+    "%LOCALAPPDATA%\Python\bin\python.exe" app.py %*
     goto :done
 )
 
