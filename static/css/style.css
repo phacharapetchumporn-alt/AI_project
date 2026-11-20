@@ -1,4 +1,4 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap');
 
 :root {
     --bg-dark: #0a0b10;
@@ -385,7 +385,13 @@ main {
     border-radius: 20px;
     pointer-events: none;
     z-index: 3;
-    }
+    transition: opacity 0.25s ease;
+}
+
+.skeleton-canvas.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
 
 
 /* ==========================================================================
@@ -472,6 +478,20 @@ main {
 
 .hud-btn:active {
     transform: scale(0.95);
+}
+
+.hud-btn.active {
+    background: rgba(99, 102, 241, 0.35);
+    border-color: #818cf8;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(99, 102, 241, 0.45);
+}
+
+.hud-btn#btn-toggle-skeleton.active {
+    background: rgba(16, 185, 129, 0.28);
+    border-color: #34d399;
+    color: #a7f3d0;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
 }
 
 .hud-btn.rotating i,

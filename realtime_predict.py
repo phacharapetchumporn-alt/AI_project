@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 import os
 import cv2
 import numpy as np
@@ -364,8 +364,8 @@ class RealtimeSignTranslator:
             static_image_mode=False,
             model_complexity=1,
             smooth_landmarks=True,
-            min_detection_confidence=0.6,
-            min_tracking_confidence=0.6
+            min_detection_confidence=0.5,
+            min_tracking_confidence=0.5
         )
 
     def reset_sequence(self):

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 
 <head>
@@ -142,6 +142,11 @@
 
                     <!-- Action Controls (Right) -->
                     <div class="hud-actions-group">
+                        <button class="hud-btn active" id="btn-toggle-skeleton"
+                            title="เปิด/ปิด โครงกระดูก AI (Skeleton Overlay)">
+                            <i class="fa-solid fa-bone" id="skeleton-icon"></i>
+                            <span class="hud-btn-text" id="skeleton-btn-text">โครงกระดูก</span>
+                        </button>
                         <button class="hud-btn" id="btn-stream-source"
                             title="สลับโหมด: กล้องเบราว์เซอร์ / เซิร์ฟเวอร์ OpenCV Direct">
                             <i class="fa-solid fa-desktop" id="stream-source-icon"></i>
@@ -779,7 +784,10 @@
 
     <!-- Supabase JS Library -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="../static/js/app.js?v=1793711703"></script>
+    <!-- MediaPipe Holistic for In-Browser Real-Time Skeleton Tracking -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/holistic/holistic.js" crossorigin="anonymous"></script>
+    <script src="../static/js/app.js?v=1793720001"></script>
 </body>
 
 </html>

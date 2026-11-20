@@ -1,4 +1,4 @@
-﻿document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () => {
     // DOM Elements - Camera & Translation
     const clientWebcam = document.getElementById('client-webcam');
     const flaskStream = document.getElementById('flask-stream');
@@ -40,6 +40,9 @@
     const streamSourceText = document.getElementById('stream-source-text');
     const skeletonCanvas = document.getElementById('skeleton-canvas');
     const skeletonCtx = skeletonCanvas && typeof skeletonCanvas.getContext === 'function' ? skeletonCanvas.getContext('2d') : null;
+    const btnToggleSkeleton = document.getElementById('btn-toggle-skeleton');
+    const skeletonIcon = document.getElementById('skeleton-icon');
+    const skeletonBtnText = document.getElementById('skeleton-btn-text');
 
     // Mobile Connect Modal Elements
     const btnOpenMobileModal = document.getElementById('btn-open-mobile-modal');
@@ -277,6 +280,19 @@
 
             showToast(`เปิด${camName}สำเร็จแล้ว เชื่อมต่อ AI Transformer TSL เรียบร้อย`);
 
+            // Initialize in-browser MediaPipe Holistic if available
+            if (!clientHolistic && typeof window.Holistic === 'function') {
+                initClientHolistic();
+            }
+            if (isHolisticReady && !clientHolisticAnimId) {
+                clientHolisticLoop();
+            }
+
+            // Always run the idle guide / fallback loop if client holistic is not ready
+            if (!isHolisticReady && !idleGuideAnimId) {
+                startIdleGuideLoop();
+            }
+
             if (isBackendConnected) {
                 startFrameCapture();
             } else {
@@ -311,6 +327,15 @@
         if (clientWebcam) clientWebcam.srcObject = null;
         isCameraRunning = false;
         stopFrameCapture();
+        if (clientHolisticAnimId) {
+            cancelAnimationFrame(clientHolisticAnimId);
+            clientHolisticAnimId = null;
+        }
+        if (idleGuideAnimId) {
+            cancelAnimationFrame(idleGuideAnimId);
+            idleGuideAnimId = null;
+        }
+        lastLandmarksData = null;
         if (skeletonCtx && skeletonCanvas) {
             skeletonCtx.clearRect(0, 0, skeletonCanvas.width, skeletonCanvas.height);
         }
@@ -352,23 +377,206 @@
     // AI Frame Capture & Skeleton Landmark Rendering (MediaPipe TSL 150)
     // -------------------------------------------------------------------------
 
-    // Hand connections
+    let isSkeletonEnabled = true;
+    let clientHolistic = null;
+    let isHolisticReady = false;
+    let isProcessingHolistic = false;
+    let clientHolisticAnimId = null;
+    let lastLandmarksData = null;
+    let lastLandmarksTime = 0;
+    let idleGuideAnimId = null;
+
+    // Hand connections (including palm metacarpal arches)
     const HAND_CONNECTIONS = [
         [0, 1], [1, 2], [2, 3], [3, 4],       // Thumb
         [0, 5], [5, 6], [6, 7], [7, 8],       // Index
         [0, 9], [9, 10], [10, 11], [11, 12],  // Middle
         [0, 13], [13, 14], [14, 15], [15, 16],// Ring
-        [0, 17], [17, 18], [18, 19], [19, 20] // Pinky
+        [0, 17], [17, 18], [18, 19], [19, 20],// Pinky
+        [5, 9], [9, 13], [13, 17]             // Palm base arch
     ];
 
     // Upper body Pose connections
     const POSE_CONNECTIONS = [
-        [11, 12], [11, 13], [13, 15], [12, 14], [14, 16],
-        [11, 23], [12, 24], [23, 24]
+        [11, 12], // Shoulders
+        [11, 13], [13, 15], // Left arm (shoulder -> elbow -> wrist)
+        [12, 14], [14, 16], // Right arm (shoulder -> elbow -> wrist)
+        [11, 23], [12, 24], // Torso sides
+        [23, 24], // Waist / hips
+        // Face outline
+        [0, 1], [1, 2], [2, 3], [3, 7], // Left eye & ear
+        [0, 4], [4, 5], [5, 6], [6, 8], // Right eye & ear
+        [9, 10] // Mouth
     ];
 
-    function drawSkeleton(landmarks) {
-        if (!skeletonCanvas || !skeletonCtx || !clientWebcam) return;
+    // Extract standardized landmarks from either client Holistic or backend API
+    function extractNormalizedLandmarks(input) {
+        if (!input) return null;
+        const pose = input.poseLandmarks || input.pose || [];
+        const leftHand = input.leftHandLandmarks || input.leftHand || [];
+        const rightHand = input.rightHandLandmarks || input.rightHand || [];
+        return { pose, leftHand, rightHand };
+    }
+
+    // Toggle Skeleton Overlay on/off
+    function toggleSkeleton(forcedState) {
+        if (typeof forcedState === 'boolean') {
+            isSkeletonEnabled = forcedState;
+        } else {
+            isSkeletonEnabled = !isSkeletonEnabled;
+        }
+
+        if (btnToggleSkeleton) {
+            if (isSkeletonEnabled) {
+                btnToggleSkeleton.classList.add('active');
+            } else {
+                btnToggleSkeleton.classList.remove('active');
+            }
+        }
+
+        if (skeletonCanvas) {
+            if (isSkeletonEnabled && currentStreamMode === 'client') {
+                skeletonCanvas.style.display = 'block';
+                skeletonCanvas.classList.remove('hidden');
+            } else {
+                skeletonCanvas.classList.add('hidden');
+                if (skeletonCtx) {
+                    skeletonCtx.clearRect(0, 0, skeletonCanvas.width, skeletonCanvas.height);
+                }
+            }
+        }
+        showToast(isSkeletonEnabled ? 'เปิดการแสดงโครงกระดูก AI (Skeleton Overlay)' : 'ปิดการแสดงโครงกระดูก AI แล้ว');
+    }
+
+    // Initialize in-browser MediaPipe Holistic tracker
+    function initClientHolistic() {
+        if (typeof window.Holistic === 'function') {
+            try {
+                clientHolistic = new window.Holistic({
+                    locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/holistic/${file}`
+                });
+                clientHolistic.setOptions({
+                    modelComplexity: 0,
+                    smoothLandmarks: true,
+                    enableSegmentation: false,
+                    smoothSegmentation: false,
+                    refineFaceLandmarks: false,
+                    minDetectionConfidence: 0.5,
+                    minTrackingConfidence: 0.5
+                });
+                clientHolistic.onResults((results) => {
+                    if (!isCameraRunning || !isSkeletonEnabled || currentStreamMode !== 'client') return;
+                    lastLandmarksTime = Date.now();
+                    drawSkeleton(results);
+                });
+                isHolisticReady = true;
+                console.log('[MediaPipe] Client Holistic tracker initialized successfully.');
+            } catch (err) {
+                console.warn('[MediaPipe] Client Holistic initialization error:', err);
+                isHolisticReady = false;
+            }
+        }
+    }
+
+    // Continuous RAF frame processing for client-side Holistic
+    async function clientHolisticLoop() {
+        if (!isCameraRunning || currentStreamMode !== 'client') {
+            clientHolisticAnimId = requestAnimationFrame(clientHolisticLoop);
+            return;
+        }
+
+        if (isHolisticReady && clientHolistic && !isProcessingHolistic && clientWebcam && !clientWebcam.paused && clientWebcam.readyState >= 2) {
+            isProcessingHolistic = true;
+            try {
+                await clientHolistic.send({ image: clientWebcam });
+            } catch (e) {
+                // Ignore transient frame skips
+            } finally {
+                isProcessingHolistic = false;
+            }
+        }
+        clientHolisticAnimId = requestAnimationFrame(clientHolisticLoop);
+    }
+
+    // Start background guide animation loop when waiting for hands / offline
+    function startIdleGuideLoop() {
+        if (idleGuideAnimId) cancelAnimationFrame(idleGuideAnimId);
+        function renderLoop() {
+            if (!isCameraRunning || currentStreamMode !== 'client') {
+                idleGuideAnimId = null;
+                return;
+            }
+            if (isSkeletonEnabled && (!lastLandmarksData || Date.now() - lastLandmarksTime > 1200)) {
+                drawSkeleton(null);
+            }
+            idleGuideAnimId = requestAnimationFrame(renderLoop);
+        }
+        idleGuideAnimId = requestAnimationFrame(renderLoop);
+    }
+
+    // Draw HUD Cyber Guide when camera is active but hands are not yet detected
+    function drawIdleSkeletonGuide(ctx, w, h) {
+        const time = Date.now() * 0.003;
+        const pulse = 0.55 + 0.35 * Math.sin(time);
+
+        ctx.save();
+        ctx.strokeStyle = `rgba(99, 102, 241, ${0.45 * pulse})`;
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([6, 6]);
+        ctx.shadowColor = '#6366f1';
+        ctx.shadowBlur = 8;
+
+        const centerX = w * 0.5;
+        const topY = h * 0.22;
+        const shoulderW = w * 0.28;
+        const hipW = w * 0.20;
+        const hipY = h * 0.65;
+
+        // Head outline guide
+        ctx.beginPath();
+        ctx.arc(centerX, topY - h * 0.08, Math.min(w, h) * 0.075, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Shoulders & Torso outline
+        ctx.beginPath();
+        ctx.moveTo(centerX - shoulderW, topY);
+        ctx.lineTo(centerX + shoulderW, topY);
+        ctx.lineTo(centerX + hipW, hipY);
+        ctx.lineTo(centerX - hipW, hipY);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Left Hand Placement Target Box
+        const leftBoxX = centerX - shoulderW * 0.95;
+        const handBoxY = h * 0.46;
+        const boxSize = Math.min(w, h) * 0.17;
+
+        ctx.strokeStyle = `rgba(6, 182, 212, ${0.55 * pulse})`;
+        ctx.shadowColor = '#06b6d4';
+        ctx.strokeRect(leftBoxX - boxSize * 0.5, handBoxY - boxSize * 0.5, boxSize, boxSize);
+
+        // Right Hand Placement Target Box
+        const rightBoxX = centerX + shoulderW * 0.95;
+        ctx.strokeStyle = `rgba(16, 185, 129, ${0.55 * pulse})`;
+        ctx.shadowColor = '#10b981';
+        ctx.strokeRect(rightBoxX - boxSize * 0.5, handBoxY - boxSize * 0.5, boxSize, boxSize);
+
+        // Helper label
+        ctx.setLineDash([]);
+        ctx.font = '600 12px "Prompt", sans-serif';
+        ctx.fillStyle = `rgba(226, 232, 240, ${0.85 * pulse})`;
+        ctx.textAlign = 'center';
+        ctx.shadowBlur = 6;
+        ctx.shadowColor = '#6366f1';
+        ctx.fillText('⚡ ยกมือขึ้นในกล้องเพื่อเริ่มตรวจจับโครงกระดูก AI', centerX, hipY + 32);
+
+        ctx.restore();
+    }
+
+    // Main Draw Skeleton function
+    function drawSkeleton(landmarksInput) {
+        if (!skeletonCanvas || !skeletonCtx || !clientWebcam || !isSkeletonEnabled) return;
+        if (currentStreamMode !== 'client') return;
 
         // Container visible bounds
         const container = clientWebcam.parentElement;
@@ -381,7 +589,21 @@
         }
 
         skeletonCtx.clearRect(0, 0, w, h);
-        if (!landmarks) return;
+
+        const data = extractNormalizedLandmarks(landmarksInput);
+        const hasPose = data && data.pose && data.pose.length > 0;
+        const hasLeftHand = data && data.leftHand && data.leftHand.length > 0;
+        const hasRightHand = data && data.rightHand && data.rightHand.length > 0;
+
+        // If no landmarks detected, draw high-tech cyber guidance skeleton
+        if (!hasPose && !hasLeftHand && !hasRightHand) {
+            drawIdleSkeletonGuide(skeletonCtx, w, h);
+            return;
+        }
+
+        // Cache last detected landmarks
+        lastLandmarksData = data;
+        lastLandmarksTime = Date.now();
 
         // Exact object-fit: cover coordinate transformer
         const vW = clientWebcam.videoWidth || 640;
@@ -399,54 +621,129 @@
         }
 
         function mapCoord(normX, normY) {
-            // clientWebcam displays unmirrored raw video in CSS (no scaleX(-1)),
-            // so we directly map normX to screen coordinate without (1.0 - normX) flip.
             return {
                 x: normX * vW * scale + offX,
                 y: normY * vH * scale + offY
             };
         }
 
-        // Draw Pose Connections
-        if (landmarks.pose && landmarks.pose.length > 0) {
-            skeletonCtx.strokeStyle = 'rgba(99, 102, 241, 0.55)';
-            skeletonCtx.lineWidth = 1.2;
+        // -------------------------------------------------------------
+        // 1. Draw Upper Body Pose Skeleton
+        // -------------------------------------------------------------
+        let leftWristCoord = null;
+        let rightWristCoord = null;
+
+        if (hasPose) {
+            const pose = data.pose;
+
+            // Draw Neck line (Mid-shoulders to Nose)
+            const p11 = pose[11], p12 = pose[12], p0 = pose[0];
+            if (p11 && p12 && p0) {
+                const midX = (p11.x + p12.x) * 0.5;
+                const midY = (p11.y + p12.y) * 0.5;
+                const cMid = mapCoord(midX, midY);
+                const cNose = mapCoord(p0.x, p0.y);
+
+                skeletonCtx.beginPath();
+                skeletonCtx.strokeStyle = '#818cf8';
+                skeletonCtx.lineWidth = 2.6;
+                skeletonCtx.shadowColor = '#6366f1';
+                skeletonCtx.shadowBlur = 8;
+                skeletonCtx.moveTo(cMid.x, cMid.y);
+                skeletonCtx.lineTo(cNose.x, cNose.y);
+                skeletonCtx.stroke();
+            }
+
+            // Draw Major Pose Connections
+            skeletonCtx.beginPath();
+            skeletonCtx.strokeStyle = '#818cf8';
+            skeletonCtx.lineWidth = 2.6;
             skeletonCtx.shadowColor = '#6366f1';
-            skeletonCtx.shadowBlur = 2;
+            skeletonCtx.shadowBlur = 8;
 
             for (const [startIdx, endIdx] of POSE_CONNECTIONS) {
-                const p1 = landmarks.pose[startIdx];
-                const p2 = landmarks.pose[endIdx];
-                if (p1 && p2 && (p1.v === undefined || p1.v > 0.35) && (p2.v === undefined || p2.v > 0.35)) {
-                    const c1 = mapCoord(p1.x, p1.y);
-                    const c2 = mapCoord(p2.x, p2.y);
-                    skeletonCtx.beginPath();
+                const pt1 = pose[startIdx];
+                const pt2 = pose[endIdx];
+                if (pt1 && pt2 && (pt1.v === undefined || pt1.v > 0.2) && (pt2.v === undefined || pt2.v > 0.2)) {
+                    const c1 = mapCoord(pt1.x, pt1.y);
+                    const c2 = mapCoord(pt2.x, pt2.y);
                     skeletonCtx.moveTo(c1.x, c1.y);
                     skeletonCtx.lineTo(c2.x, c2.y);
-                    skeletonCtx.stroke();
+                }
+            }
+            skeletonCtx.stroke();
+
+            // Pose Joint Nodes (Shoulders, Elbows, Wrists, Hips)
+            const majorJoints = [11, 12, 13, 14, 15, 16, 23, 24];
+            for (const idx of majorJoints) {
+                const pt = pose[idx];
+                if (pt && (pt.v === undefined || pt.v > 0.2)) {
+                    const c = mapCoord(pt.x, pt.y);
+
+                    // Remember wrists to connect to hands
+                    if (idx === 15) leftWristCoord = c;
+                    if (idx === 16) rightWristCoord = c;
+
+                    // Outer joint glow circle
+                    skeletonCtx.beginPath();
+                    skeletonCtx.arc(c.x, c.y, 5, 0, 2 * Math.PI);
+                    skeletonCtx.fillStyle = '#a855f7';
+                    skeletonCtx.shadowColor = '#c084fc';
+                    skeletonCtx.shadowBlur = 10;
+                    skeletonCtx.fill();
+
+                    // Inner bright core
+                    skeletonCtx.beginPath();
+                    skeletonCtx.arc(c.x, c.y, 2.2, 0, 2 * Math.PI);
+                    skeletonCtx.fillStyle = '#ffffff';
+                    skeletonCtx.shadowBlur = 0;
+                    skeletonCtx.fill();
                 }
             }
 
-            // Pose Joints
-            skeletonCtx.shadowBlur = 1;
-            for (let i = 11; i <= 16; i++) {
-                const p = landmarks.pose[i];
-                if (p && (p.v === undefined || p.v > 0.35)) {
-                    const c = mapCoord(p.x, p.y);
+            // Facial Nodes (Nose, Eyes, Ears)
+            const facePoints = [0, 1, 2, 4, 5, 7, 8];
+            for (const idx of facePoints) {
+                const pt = pose[idx];
+                if (pt && (pt.v === undefined || pt.v > 0.3)) {
+                    const c = mapCoord(pt.x, pt.y);
                     skeletonCtx.beginPath();
-                    skeletonCtx.arc(c.x, c.y, 2, 0, 2 * Math.PI);
+                    skeletonCtx.arc(c.x, c.y, 2.8, 0, 2 * Math.PI);
                     skeletonCtx.fillStyle = '#c084fc';
+                    skeletonCtx.shadowColor = '#6366f1';
+                    skeletonCtx.shadowBlur = 6;
                     skeletonCtx.fill();
                 }
             }
         }
 
-        function drawHand(points, lineColor, dotColor, glowColor) {
+        // -------------------------------------------------------------
+        // 2. Draw Hand Skeleton (21 Landmarks with Neon Cyber Aesthetics)
+        // -------------------------------------------------------------
+        function drawHand(points, lineColor, glowColor, dotColor, badgeText, wristBridgeCoord) {
             if (!points || points.length === 0) return;
+
+            // Connect Pose Wrist to Hand Root (Bionic Arm Link)
+            const rootCoord = mapCoord(points[0].x, points[0].y);
+            if (wristBridgeCoord) {
+                skeletonCtx.beginPath();
+                skeletonCtx.strokeStyle = lineColor;
+                skeletonCtx.lineWidth = 2.4;
+                skeletonCtx.setLineDash([4, 4]);
+                skeletonCtx.shadowColor = glowColor;
+                skeletonCtx.shadowBlur = 8;
+                skeletonCtx.moveTo(wristBridgeCoord.x, wristBridgeCoord.y);
+                skeletonCtx.lineTo(rootCoord.x, rootCoord.y);
+                skeletonCtx.stroke();
+                skeletonCtx.setLineDash([]);
+            }
+
+            // Draw Hand Finger & Palm Connections
+            skeletonCtx.beginPath();
             skeletonCtx.strokeStyle = lineColor;
-            skeletonCtx.lineWidth = 1.2;
-            skeletonCtx.shadowColor = glowColor || lineColor;
-            skeletonCtx.shadowBlur = 2;
+            skeletonCtx.lineWidth = 2.4;
+            skeletonCtx.shadowColor = glowColor;
+            skeletonCtx.shadowBlur = 9;
 
             for (const [s, e] of HAND_CONNECTIONS) {
                 const p1 = points[s];
@@ -454,34 +751,109 @@
                 if (p1 && p2) {
                     const c1 = mapCoord(p1.x, p1.y);
                     const c2 = mapCoord(p2.x, p2.y);
-                    skeletonCtx.beginPath();
                     skeletonCtx.moveTo(c1.x, c1.y);
                     skeletonCtx.lineTo(c2.x, c2.y);
-                    skeletonCtx.stroke();
                 }
             }
+            skeletonCtx.stroke();
 
-            skeletonCtx.shadowBlur = 1;
+            // Draw Hand Joints & Fingertips
+            const fingertips = [4, 8, 12, 16, 20];
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
             for (let idx = 0; idx < points.length; idx++) {
                 const p = points[idx];
                 if (!p) continue;
                 const c = mapCoord(p.x, p.y);
+
+                minX = Math.min(minX, c.x);
+                minY = Math.min(minY, c.y);
+                maxX = Math.max(maxX, c.x);
+                maxY = Math.max(maxY, c.y);
+
+                const isFingertip = fingertips.includes(idx);
+
+                if (isFingertip) {
+                    // Pulsing outer fingertip ring
+                    skeletonCtx.beginPath();
+                    skeletonCtx.arc(c.x, c.y, 5.5, 0, 2 * Math.PI);
+                    skeletonCtx.strokeStyle = lineColor;
+                    skeletonCtx.lineWidth = 1.6;
+                    skeletonCtx.shadowColor = glowColor;
+                    skeletonCtx.shadowBlur = 10;
+                    skeletonCtx.stroke();
+
+                    // Bright inner core
+                    skeletonCtx.beginPath();
+                    skeletonCtx.arc(c.x, c.y, 3, 0, 2 * Math.PI);
+                    skeletonCtx.fillStyle = '#ffffff';
+                    skeletonCtx.fill();
+                } else {
+                    // Inner knuckle joints
+                    skeletonCtx.beginPath();
+                    skeletonCtx.arc(c.x, c.y, idx === 0 ? 4.5 : 3, 0, 2 * Math.PI);
+                    skeletonCtx.fillStyle = dotColor;
+                    skeletonCtx.shadowColor = glowColor;
+                    skeletonCtx.shadowBlur = 6;
+                    skeletonCtx.fill();
+                }
+            }
+
+            // Draw Subtle Futuristic Hand Corner Brackets & Badge
+            if (minX < maxX && minY < maxY) {
+                const pad = 12;
+                const bx1 = minX - pad, by1 = minY - pad;
+                const bx2 = maxX + pad, by2 = maxY + pad;
+                const cornerLen = 10;
+
+                skeletonCtx.strokeStyle = lineColor;
+                skeletonCtx.lineWidth = 1.5;
+                skeletonCtx.shadowColor = glowColor;
+                skeletonCtx.shadowBlur = 6;
+
+                // Top-Left corner
                 skeletonCtx.beginPath();
-                const radius = (idx === 4 || idx === 8 || idx === 12 || idx === 16 || idx === 20) ? 2.2 : 1.5;
-                skeletonCtx.arc(c.x, c.y, radius, 0, 2 * Math.PI);
-                skeletonCtx.fillStyle = dotColor;
-                skeletonCtx.fill();
+                skeletonCtx.moveTo(bx1, by1 + cornerLen);
+                skeletonCtx.lineTo(bx1, by1);
+                skeletonCtx.lineTo(bx1 + cornerLen, by1);
+                skeletonCtx.stroke();
+
+                // Top-Right corner
+                skeletonCtx.beginPath();
+                skeletonCtx.moveTo(bx2 - cornerLen, by1);
+                skeletonCtx.lineTo(bx2, by1);
+                skeletonCtx.lineTo(bx2, by1 + cornerLen);
+                skeletonCtx.stroke();
+
+                // Bottom-Left corner
+                skeletonCtx.beginPath();
+                skeletonCtx.moveTo(bx1, by2 - cornerLen);
+                skeletonCtx.lineTo(bx1, by2);
+                skeletonCtx.lineTo(bx1 + cornerLen, by2);
+                skeletonCtx.stroke();
+
+                // Bottom-Right corner
+                skeletonCtx.beginPath();
+                skeletonCtx.moveTo(bx2 - cornerLen, by2);
+                skeletonCtx.lineTo(bx2, by2);
+                skeletonCtx.lineTo(bx2, by2 - cornerLen);
+                skeletonCtx.stroke();
+
+                // Badge Tag
+                skeletonCtx.font = '700 10px monospace';
+                skeletonCtx.fillStyle = lineColor;
+                skeletonCtx.fillText(badgeText, bx1, by1 - 4);
             }
         }
 
-        // Left Hand (Cyan glow)
-        if (landmarks.leftHand && landmarks.leftHand.length > 0) {
-            drawHand(landmarks.leftHand, 'rgba(6, 182, 212, 0.65)', '#67e8f9', '#06b6d4');
+        // Left Hand: Electric Neon Cyan (#00f0ff)
+        if (hasLeftHand) {
+            drawHand(data.leftHand, '#00f0ff', '#06b6d4', '#67e8f9', 'L-HAND [AI]', leftWristCoord);
         }
 
-        // Right Hand (Neon Green glow)
-        if (landmarks.rightHand && landmarks.rightHand.length > 0) {
-            drawHand(landmarks.rightHand, 'rgba(16, 185, 129, 0.65)', '#34d399', '#10b981');
+        // Right Hand: Vibrant Neon Emerald (#00ff88)
+        if (hasRightHand) {
+            drawHand(data.rightHand, '#00ff88', '#10b981', '#34d399', 'R-HAND [AI]', rightWristCoord);
         }
     }
 
@@ -494,9 +866,14 @@
 
             isFrameSending = true;
             try {
-                captureCanvas.width = 480;
-                captureCanvas.height = 360;
-                captureCtx.drawImage(clientWebcam, 0, 0, captureCanvas.width, captureCanvas.height);
+                const naturalW = clientWebcam.videoWidth || 640;
+                const naturalH = clientWebcam.videoHeight || 480;
+                const capW = 480;
+                const capH = Math.round(480 * (naturalH / naturalW)) || 360;
+
+                captureCanvas.width = capW;
+                captureCanvas.height = capH;
+                captureCtx.drawImage(clientWebcam, 0, 0, capW, capH);
                 const b64 = captureCanvas.toDataURL('image/jpeg', 0.55);
 
                 const response = await fetch(`${serverUrl}/api/process_frame`, {
@@ -509,7 +886,8 @@
                     const data = await response.json();
                     if (data.success) {
                         updateUI(data.prediction, data.confidence, data.sentence);
-                        if (data.landmarks) {
+                        // If client holistic is not running, draw using backend landmarks
+                        if (!isHolisticReady && data.landmarks && isSkeletonEnabled) {
                             drawSkeleton(data.landmarks);
                         }
                     }
@@ -519,7 +897,7 @@
             } finally {
                 isFrameSending = false;
             }
-        }, 45); // ~22 FPS responsive real-time tracking
+        }, 50); // ~20 FPS responsive real-time tracking
     }
 
     function stopFrameCapture() {
@@ -565,7 +943,7 @@
                 flaskStream.style.display = 'none';
             }
             if (clientWebcam) clientWebcam.style.display = 'block';
-            if (skeletonCanvas) skeletonCanvas.style.display = 'block';
+            if (skeletonCanvas && isSkeletonEnabled) skeletonCanvas.style.display = 'block';
             if (streamSourceText) streamSourceText.textContent = 'กล้องเว็บ';
             if (streamSourceIcon) streamSourceIcon.className = 'fa-solid fa-desktop';
 
@@ -678,6 +1056,9 @@
     if (btnFlipCam) btnFlipCam.addEventListener('click', flipCamera);
     if (btnFlipCamBottom) btnFlipCamBottom.addEventListener('click', flipCamera);
     if (btnCameraPower) btnCameraPower.addEventListener('click', toggleCameraPower);
+    if (btnToggleSkeleton) {
+        btnToggleSkeleton.addEventListener('click', () => toggleSkeleton());
+    }
     if (btnStreamSource) {
         btnStreamSource.addEventListener('click', () => {
             const nextMode = currentStreamMode === 'client' ? 'server' : 'client';
