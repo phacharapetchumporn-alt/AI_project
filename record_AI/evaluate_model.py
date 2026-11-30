@@ -45,6 +45,8 @@ if sys.platform == "win32":
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.abspath(os.path.join(BASE_DIR, ".."))
+MODELS_DIR = os.path.join(ROOT_DIR, "models")
+REPORTS_DIR = os.path.join(ROOT_DIR, "reports")
 
 SEQUENCE_LENGTH = 30
 INPUT_SIZE      = 126
@@ -301,10 +303,10 @@ def evaluate(data_dir, model_path, scaler_path, label_enc_path, output_dir, test
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Evaluate TSL-51 Model and Calculate F1-Score")
     parser.add_argument("--data-dir", default=os.path.join(BASE_DIR, "sequences"), help="Path to sequences directory")
-    parser.add_argument("--model-path", default=os.path.join(ROOT_DIR, "action_model.pth"), help="Path to action_model.pth")
-    parser.add_argument("--scaler-path", default=os.path.join(ROOT_DIR, "scaler.pkl"), help="Path to scaler.pkl")
-    parser.add_argument("--label-enc-path", default=os.path.join(ROOT_DIR, "label_encoder.pkl"), help="Path to label_encoder.pkl")
-    parser.add_argument("--output-dir", default=ROOT_DIR, help="Directory to save report files")
+    parser.add_argument("--model-path", default=os.path.join(MODELS_DIR, "action_model.pth"), help="Path to action_model.pth")
+    parser.add_argument("--scaler-path", default=os.path.join(MODELS_DIR, "scaler.pkl"), help="Path to scaler.pkl")
+    parser.add_argument("--label-enc-path", default=os.path.join(MODELS_DIR, "label_encoder.pkl"), help="Path to label_encoder.pkl")
+    parser.add_argument("--output-dir", default=REPORTS_DIR, help="Directory to save report files")
     parser.add_argument("--test-size", type=float, default=0.20, help="Test set ratio (default: 0.20 for 80/20)")
     parser.add_argument("--random-state", type=int, default=42, help="Random seed for train/test split")
 

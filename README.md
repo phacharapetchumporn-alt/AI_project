@@ -55,37 +55,45 @@ pinned: false
 ## 🛠️ โครงสร้างของโปรเจกต์ (Project Directory Structure)
 
 ```text
+├── models/                        # โฟลเดอร์เก็บไฟล์โมเดลที่พร้อมใช้งาน
+│   ├── action_model.pth           # ไฟล์น้ำหนักโมเดล PyTorch
+│   ├── label_encoder.pkl          # ตัวแปลงชื่อคลาสคำศัพท์
+│   └── scaler.pkl                 # ตัวปรับสเกลพิกัด (Standard Scaler)
+│
+├── reports/                       # โฟลเดอร์เก็บผลประเมินประสิทธิภาพโมเดล
+│   ├── confusion_matrix.png       # ภาพตาราง Confusion Matrix
+│   ├── evaluation_report.json     # ผลประเมินรูปแบบ JSON
+│   └── evaluation_report.txt      # สรุปผลการประเมินข้อความ
+│
+├── certs/                         # ใบรับรอง SSL/HTTPS สำหรับรันเซิร์ฟเวอร์โหมด --ssl
+│   ├── cert.pem
+│   └── key.pem
+│
+├── record_AI/                     # ชุดสคริปต์เก็บข้อมูล ฝึกสอน และประเมินโมเดล
+│   ├── collect_data.py            # สคริปต์เปิดกล้องบันทึกชุดข้อมูล (.npy)
+│   ├── convert_tsl51.py           # สคริปต์แปลงชุดข้อมูล TSL-51
+│   ├── train_model.py             # สคริปต์ฝึกสอนโมเดล PyTorch และบันทึกผล
+│   ├── evaluate_model.py          # สคริปต์ประเมินโมเดลและคำนวณ F1-Score
+│   ├── hand_landmarker.task       # โมเดล MediaPipe Hand Landmarker
+│   └── sequences/                 # ข้อมูลลำดับเฟรม .npy แยกตามคลาส/เซสชัน
+│
 ├── static/                        # ไฟล์ Static ของ Web Application
-│   ├── css/
-│   │   └── style.css              # สไตล์ UI แบบ Glassmorphism & Dark Mode
-│   ├── js/
-│   │   └── app.js                 # สคริปต์ควบคุมกล้องหน้าเว็บ, WebRTC/Canvas, Auth
-│   └── images/
-│       └── church_bg.jpg          # ภาพพื้นหลังระบบ
+│   ├── css/                       # style.css, admin.css
+│   ├── js/                        # app.js, admin.js, capture.js
+│   └── images/                    # church_bg.jpg
 │
 ├── templates/                     # โฟลเดอร์เทมเพลต HTML (Jinja2)
-│   └── index.html                 # หน้าเว็บหลัก SignSubs Real-time Dashboard
+│   ├── index.html                 # หน้าเว็บหลัก SignSubs Real-time Dashboard
+│   ├── admin.html                 # หน้าจัดการระบบหลังบ้าน (Admin Backoffice)
+│   └── admin_login.html           # หน้าเข้าสู่ระบบผู้ดูแล
 │
-├── sequences/                     # โฟลเดอร์เก็บข้อมูลดิบ .npy แยกตามคลาส
-│   ├── 1/                         # ข้อมูลตัวอย่างสำหรับคลาสสัญลักษณ์เลข 1
-│   ├── 2/                         # ข้อมูลตัวอย่างสำหรับคลาสสัญลักษณ์เลข 2
-│   ├── ...                        
-│   └── Blank/                     # ข้อมูลตัวอย่างสำหรับสถานะไม่มีสัญลักษณ์มือ
-│
-├── tflite_output/                 # โฟลเดอร์เก็บโมเดล TensorFlow Lite ที่แปลงแล้ว
-│   ├── action_model_float16.tflite
-│   └── action_model_float32.tflite
-│
-├── app.py                         # เว็บเซิร์ฟเวอร์ Flask Backend + Authentication + HTTPS
-├── collect_data.py                # สคริปต์เปิดกล้องบันทึกชุดข้อมูลสัญลักษณ์มือ (.npy)
-├── train_model.py                 # สคริปต์โหลดข้อมูลดิบ, เทรนโมเดล PyTorch และบันทึก .pth
-├── export_tflite_pth.py           # สคริปต์แปลง PyTorch (.pth) -> ONNX -> TFLite
-├── realtime_predict.py            # สคริปต์รันโมเดลทำนายสัญลักษณ์มือแบบเรียลไทม์ผ่านกล้อง
-│
-├── action_model.pth               # ไฟล์โมเดล PyTorch (Model Weights) ที่พร้อมใช้งาน
-├── action_model.onnx              # ไฟล์โมเดลในรูปแบบตัวกลาง ONNX
-├── label_encoder.pkl              # ไฟล์เก็บตัวแปลงคลาส (Label Encoder)
-├── scaler.pkl                     # ไฟล์เก็บตัวปรับสเกลข้อมูล (Standard Scaler)
+├── app.py                         # เว็บเซิร์ฟเวอร์ Flask Backend + Auth + API
+├── inference_engine.py            # ตัวเชื่อมระหว่างเว็บกับโมเดล AI
+├── realtime_predict.py            # โมเดลและ logic ทำนายสัญลักษณ์มือแบบเรียลไทม์
+├── setup_db.py                    # สคริปต์สร้างและอัปเดตฐานข้อมูล SQLite
+├── signsubs.db                    # ฐานข้อมูล SQLite ของระบบ
+├── Dockerfile                     # การตั้งค่า Container สำหรับ Deploy
+├── run_server.bat / .ps1          # สคริปต์เปิดใช้งานเซิร์ฟเวอร์บน Windows
 ├── requirements.txt               # รายการ Dependencies ทั้งหมดของโปรเจกต์
 ├── .gitignore                     # กำหนดไฟล์ที่ไม่ต้องติดตามใน Git
 └── README.md                      # เอกสารอธิบายโปรเจกต์และคู่มือการใช้งาน (ไฟล์นี้)
@@ -121,9 +129,9 @@ pip install -r requirements.txt
 ```
 
 ### 2. การเก็บรวบรวมข้อมูลใหม่ (Optional)
-หากต้องการเก็บข้อมูลท่าทางเพิ่มเติม ให้เปิดไฟล์ `collect_data.py` แล้วแก้ไขตัวแปร `LABEL` เป็นชื่อคลาสที่ต้องการ จากนั้นเรียกใช้งาน:
+หากต้องการเก็บข้อมูลท่าทางเพิ่มเติม ให้เปิดไฟล์ `record_AI/collect_data.py` แล้วแก้ไขตัวแปร `LABEL` เป็นชื่อคลาสที่ต้องการ จากนั้นเรียกใช้งาน:
 ```bash
-python collect_data.py
+python record_AI/collect_data.py
 ```
 * **วิธีควบคุม:** 
   * กด `S` เพื่อเริ่มโหมดเก็บข้อมูลแบบต่อเนื่อง (ระบบจะคอยจับเวลา พัก 1.5 วินาที แล้วเก็บข้อมูล 30 เฟรม วนจนครบ 100 ตัวอย่าง)
@@ -131,11 +139,11 @@ python collect_data.py
   * กด `Q` เพื่อออกจากโปรแกรมเก็บข้อมูล
 
 ### 3. การฝึกสอนโมเดล (Model Training)
-หลังจากเตรียมโฟลเดอร์และไฟล์ข้อมูล `.npy` ในโฟลเดอร์ `sequences` เรียบร้อยแล้ว ให้รันเพื่อเริ่มฝึกสอนโมเดล:
+หลังจากเตรียมโฟลเดอร์และไฟล์ข้อมูล `.npy` ในโฟลเดอร์ `record_AI/sequences` เรียบร้อยแล้ว ให้รันเพื่อเริ่มฝึกสอนโมเดล:
 ```bash
-python train_model.py
+python record_AI/train_model.py
 ```
-* ระบบจะทำการโหลดข้อมูลทั้งหมด, แสดงชื่อคำศัพท์ที่ตรวจพบ, เทรนโมเดล, แสดงความถูกต้อง (Accuracy) และบันทึกผลลัพธ์ลงเป็นไฟล์ `action_model.pth` และ `label_encoder.pkl`
+* ระบบจะทำการโหลดข้อมูลทั้งหมด, แสดงชื่อคำศัพท์ที่ตรวจพบ, เทรนโมเดล, แสดงความถูกต้อง (Accuracy) และบันทึกผลลัพธ์ลงเป็นไฟล์ `models/action_model.pth`, `models/label_encoder.pkl`, `models/scaler.pkl` (และรายงานใน `reports/`)
 
 ### 4. การส่งออกโมเดลไปยัง ONNX และ TFLite
 รันสคริปต์นี้เพื่อทำโมเดลให้มีขนาดเล็กลงและรองรับแพลตฟอร์มอื่น:

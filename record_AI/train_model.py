@@ -50,13 +50,18 @@ PATIENCE        = 15        # Early Stopping patience
 NOISE_STD       = 0.005     # Data Augmentation: gaussian noise std
 WEIGHT_DECAY    = 1e-4      # L2 regularization
 
-SAVE_PATH       = os.path.join(ROOT_DIR, "action_model.pth")
-BEST_MODEL_PATH = os.path.join(ROOT_DIR, "action_model.pth")
-SCALER_PATH     = os.path.join(ROOT_DIR, "scaler.pkl")
-LABEL_ENC_PATH  = os.path.join(ROOT_DIR, "label_encoder.pkl")
-REPORT_TXT_PATH = os.path.join(ROOT_DIR, "evaluation_report.txt")
-REPORT_JSON_PATH= os.path.join(ROOT_DIR, "evaluation_report.json")
-CONFUSION_PATH  = os.path.join(ROOT_DIR, "confusion_matrix.png")
+MODELS_DIR      = os.path.join(ROOT_DIR, "models")
+REPORTS_DIR     = os.path.join(ROOT_DIR, "reports")
+os.makedirs(MODELS_DIR, exist_ok=True)
+os.makedirs(REPORTS_DIR, exist_ok=True)
+
+SAVE_PATH       = os.path.join(MODELS_DIR, "action_model.pth")
+BEST_MODEL_PATH = os.path.join(MODELS_DIR, "action_model.pth")
+SCALER_PATH     = os.path.join(MODELS_DIR, "scaler.pkl")
+LABEL_ENC_PATH  = os.path.join(MODELS_DIR, "label_encoder.pkl")
+REPORT_TXT_PATH = os.path.join(REPORTS_DIR, "evaluation_report.txt")
+REPORT_JSON_PATH= os.path.join(REPORTS_DIR, "evaluation_report.json")
+CONFUSION_PATH  = os.path.join(REPORTS_DIR, "confusion_matrix.png")
 
 # =========================
 # 2. โหลดข้อมูล .npy ทั้งหมด

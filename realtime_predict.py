@@ -45,14 +45,19 @@ if mp is not None:
     except Exception:
         pass
 def find_asset_path(filename: str) -> str:
-    """Find file in current directory, script directory, record_AI, or parent directory."""
+    """Find file in models/, reports/, current directory, script directory, record_AI, or parent directory."""
+    script_dir = os.path.dirname(os.path.abspath(__file__))
     candidates = [
+        os.path.join(script_dir, "models", filename),
+        os.path.join(os.getcwd(), "models", filename),
+        os.path.join(script_dir, "reports", filename),
+        os.path.join(os.getcwd(), "reports", filename),
         filename,
-        os.path.join(os.path.dirname(os.path.abspath(__file__)), filename),
+        os.path.join(script_dir, filename),
         os.path.join(os.getcwd(), filename),
-        os.path.join(os.path.dirname(os.path.abspath(__file__)), "record_AI", filename),
+        os.path.join(script_dir, "record_AI", filename),
         os.path.join(os.getcwd(), "record_AI", filename),
-        os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", filename),
+        os.path.join(script_dir, "..", filename),
     ]
     for p in candidates:
         if os.path.exists(p):

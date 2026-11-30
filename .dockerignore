@@ -8,6 +8,7 @@
 record_AI/sequences
 record_AI/__pycache__
 train_AI
+certs/
 cert.pem
 key.pem
 .venv

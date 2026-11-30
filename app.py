@@ -623,7 +623,9 @@ def get_my_translations():
 def get_model_labels():
     if engine is not None and getattr(engine, 'actions', None):
         return list(engine.actions)
-    label_path = os.path.join(BASE_DIR, 'label_encoder.pkl')
+    label_path = os.path.join(BASE_DIR, 'models', 'label_encoder.pkl')
+    if not os.path.exists(label_path):
+        label_path = os.path.join(BASE_DIR, 'label_encoder.pkl')
     try:
         with open(label_path, 'rb') as handle:
             encoder = pickle.load(handle)
@@ -655,7 +657,7 @@ def get_model_info():
             'total_samples': sum(sample_counts.values())
         },
         'input_shape': [30, 126],
-        'source': 'label_encoder.pkl'
+        'source': 'models/label_encoder.pkl'
     })
 @app.route('/api/predict_landmarks', methods=['POST'])
 def predict_landmarks():
@@ -882,8 +884,10 @@ if __name__ == '__main__':
     lan_ip = get_lan_ip()
     protocol = 'https' if use_ssl else 'http'
     if use_ssl:
-        cert_file = os.path.join(BASE_DIR, 'cert.pem')
-        key_file = os.path.join(BASE_DIR, 'key.pem')
+        certs_dir = os.path.join(BASE_DIR, 'certs')
+        os.makedirs(certs_dir, exist_ok=True)
+        cert_file = os.path.join(certs_dir, 'cert.pem')
+        key_file = os.path.join(certs_dir, 'key.pem')
         result = generate_self_signed_cert(cert_file, key_file, lan_ip)
         ssl_context = 'adhoc' if result == 'adhoc' else result
     else:
