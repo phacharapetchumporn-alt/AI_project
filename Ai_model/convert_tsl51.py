@@ -22,7 +22,7 @@ if sys.platform == "win32":
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TSL51_DIR = os.environ.get("TSL51_DIR", r"C:\TSL-51")
-OUT_SEQUENCES_DIR = os.path.join(BASE_DIR, "sequences")
+OUT_SEQUENCES_DIR = os.path.join(BASE_DIR, "dataset")
 SEQUENCE_LENGTH = 30
 INPUT_SIZE = 126
 

@@ -149,7 +149,7 @@ def evaluate(data_dir, model_path, scaler_path, label_enc_path, output_dir, test
     # 2. Check Data
     if not os.path.exists(data_dir):
         print(f"\n[ERROR] ไม่พบโฟลเดอร์ Dataset: {data_dir}")
-        print("  กรุณาระบุตำแหน่งโฟลเดอร์ sequences ผ่านอาร์กิวเมนต์ --data-dir <path>")
+        print("  กรุณาระบุตำแหน่งโฟลเดอร์ dataset ผ่านอาร์กิวเมนต์ --data-dir <path>")
         sys.exit(1)
 
     folders = [d for d in os.listdir(data_dir) if os.path.isdir(os.path.join(data_dir, d))]
@@ -302,7 +302,7 @@ def evaluate(data_dir, model_path, scaler_path, label_enc_path, output_dir, test
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Evaluate TSL-51 Model and Calculate F1-Score")
-    parser.add_argument("--data-dir", default=os.path.join(BASE_DIR, "sequences"), help="Path to sequences directory")
+    parser.add_argument("--data-dir", default=os.path.join(BASE_DIR, "dataset"), help="Path to dataset directory")
     parser.add_argument("--model-path", default=os.path.join(MODELS_DIR, "action_model.pth"), help="Path to action_model.pth")
     parser.add_argument("--scaler-path", default=os.path.join(MODELS_DIR, "scaler.pkl"), help="Path to scaler.pkl")
     parser.add_argument("--label-enc-path", default=os.path.join(MODELS_DIR, "label_encoder.pkl"), help="Path to label_encoder.pkl")

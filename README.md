@@ -69,13 +69,13 @@ pinned: false
 │   ├── cert.pem
 │   └── key.pem
 │
-├── record_AI/                     # ชุดสคริปต์เก็บข้อมูล ฝึกสอน และประเมินโมเดล
+├── Ai_model/                      # ชุดสคริปต์เก็บข้อมูล ฝึกสอน และประเมินโมเดล
 │   ├── collect_data.py            # สคริปต์เปิดกล้องบันทึกชุดข้อมูล (.npy)
 │   ├── convert_tsl51.py           # สคริปต์แปลงชุดข้อมูล TSL-51
 │   ├── train_model.py             # สคริปต์ฝึกสอนโมเดล PyTorch และบันทึกผล
 │   ├── evaluate_model.py          # สคริปต์ประเมินโมเดลและคำนวณ F1-Score
 │   ├── hand_landmarker.task       # โมเดล MediaPipe Hand Landmarker
-│   └── sequences/                 # ข้อมูลลำดับเฟรม .npy แยกตามคลาส/เซสชัน
+│   └── dataset/                   # ข้อมูลลำดับเฟรม .npy แยกตามคลาส/เซสชัน
 │
 ├── static/                        # ไฟล์ Static ของ Web Application
 │   ├── css/                       # style.css, admin.css
@@ -129,9 +129,9 @@ pip install -r requirements.txt
 ```
 
 ### 2. การเก็บรวบรวมข้อมูลใหม่ (Optional)
-หากต้องการเก็บข้อมูลท่าทางเพิ่มเติม ให้เปิดไฟล์ `record_AI/collect_data.py` แล้วแก้ไขตัวแปร `LABEL` เป็นชื่อคลาสที่ต้องการ จากนั้นเรียกใช้งาน:
+หากต้องการเก็บข้อมูลท่าทางเพิ่มเติม ให้เปิดไฟล์ `Ai_model/collect_data.py` แล้วแก้ไขตัวแปร `LABEL` เป็นชื่อคลาสที่ต้องการ จากนั้นเรียกใช้งาน:
 ```bash
-python record_AI/collect_data.py
+python Ai_model/collect_data.py
 ```
 * **วิธีควบคุม:** 
   * กด `S` เพื่อเริ่มโหมดเก็บข้อมูลแบบต่อเนื่อง (ระบบจะคอยจับเวลา พัก 1.5 วินาที แล้วเก็บข้อมูล 30 เฟรม วนจนครบ 100 ตัวอย่าง)
@@ -139,9 +139,9 @@ python record_AI/collect_data.py
   * กด `Q` เพื่อออกจากโปรแกรมเก็บข้อมูล
 
 ### 3. การฝึกสอนโมเดล (Model Training)
-หลังจากเตรียมโฟลเดอร์และไฟล์ข้อมูล `.npy` ในโฟลเดอร์ `record_AI/sequences` เรียบร้อยแล้ว ให้รันเพื่อเริ่มฝึกสอนโมเดล:
+หลังจากเตรียมโฟลเดอร์และไฟล์ข้อมูล `.npy` ในโฟลเดอร์ `Ai_model/dataset` เรียบร้อยแล้ว ให้รันเพื่อเริ่มฝึกสอนโมเดล:
 ```bash
-python record_AI/train_model.py
+python Ai_model/train_model.py
 ```
 * ระบบจะทำการโหลดข้อมูลทั้งหมด, แสดงชื่อคำศัพท์ที่ตรวจพบ, เทรนโมเดล, แสดงความถูกต้อง (Accuracy) และบันทึกผลลัพธ์ลงเป็นไฟล์ `models/action_model.pth`, `models/label_encoder.pkl`, `models/scaler.pkl` (และรายงานใน `reports/`)
 

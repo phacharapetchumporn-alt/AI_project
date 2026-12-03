@@ -633,7 +633,7 @@ def get_model_labels():
     except Exception:
         return []
 def get_dataset_counts():
-    dataset_dir = os.path.join(BASE_DIR, 'record_AI', 'sequences')
+    dataset_dir = os.path.join(BASE_DIR, 'Ai_model', 'dataset')
     counts = {}
     if not os.path.isdir(dataset_dir):
         return counts
@@ -652,7 +652,7 @@ def get_model_info():
         'labels': labels,
         'label_count': len(labels),
         'dataset': {
-            'path': 'record_AI/sequences',
+            'path': 'Ai_model/dataset',
             'sample_counts': sample_counts,
             'total_samples': sum(sample_counts.values())
         },
