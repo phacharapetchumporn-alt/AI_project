@@ -37,7 +37,7 @@ ROOT_DIR = os.path.abspath(os.path.join(BASE_DIR, ".."))
 # =========================
 # 1. ตั้งค่าไฮเปอร์พารามิเตอร์
 # =========================
-DATA_PATH       = os.path.join(BASE_DIR, "dataset")
+DATA_PATH       = os.path.join(ROOT_DIR, "dataset")
 SEQUENCE_LENGTH = 30
 INPUT_SIZE      = 126       # 21 landmarks * 3 coords * 2 hands
 HIDDEN_SIZE     = 192

@@ -25,6 +25,7 @@ from mediapipe.tasks import python as mp_python
 from mediapipe.tasks.python import vision as mp_vision
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_ROOT_DIR   = os.path.abspath(os.path.join(_SCRIPT_DIR, ".."))
 MODEL_NAME  = "hand_landmarker.task"
 MODEL_URL   = (
     "https://storage.googleapis.com/mediapipe-models/"
@@ -99,7 +100,7 @@ HAND_CONNECTIONS = [
 # =========================
 SEQUENCE_LENGTH      = 30                                 # จำนวนเฟรมต่อ 1 sample
 NUMBER_OF_SEQUENCES  = 100                                # จำนวน sample ต่อคำ
-DATA_PATH            = os.path.join(_SCRIPT_DIR, "dataset")  # โฟลเดอร์เก็บข้อมูล
+DATA_PATH            = os.path.join(_ROOT_DIR, "dataset")    # โฟลเดอร์เก็บข้อมูล
 DELAY_BETWEEN_RECORD = 1.5                                # วินาทีพักระหว่างรอบ
 REQUIRE_HAND         = True                               # True = ต้องพบมือก่อนจึงบันทึก
 

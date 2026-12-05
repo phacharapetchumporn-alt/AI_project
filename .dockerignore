@@ -5,7 +5,7 @@
 .git
 .github
 .gitignore
-Ai_model/dataset
+dataset/
 Ai_model/__pycache__
 train_AI
 certs/
