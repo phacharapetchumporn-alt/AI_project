@@ -1,0 +1,17 @@
+﻿__pycache__
+*.pyc
+*.pyo
+*.pyd
+.git
+.github
+.gitignore
+dataset/
+Ai_model/__pycache__
+train_AI
+certs/
+cert.pem
+key.pem
+.venv
+venv
+run_server.bat
+run_server.ps1
